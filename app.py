@@ -8,6 +8,7 @@ how to scale out with a message queue + shared store).
 """
 import os
 import re
+import threading
 
 from flask import Flask, Response, abort, jsonify, render_template, request
 from flask_socketio import SocketIO
@@ -115,6 +116,7 @@ def _kick(data=None):
 
 @socketio.on("start")
 def _start(data=None):
+    _ensure_scheduler()
     hub.start(request.sid)
 
 
@@ -143,6 +145,10 @@ def _disconnect(*_args):
     hub.disconnect(request.sid)
 
 
+_scheduler_lock = threading.Lock()
+_scheduler_pid = None
+
+
 def _scheduler():
     """Drives bots, turn timers, the pre-game countdown and room cleanup."""
     while True:
@@ -153,7 +159,29 @@ def _scheduler():
             app.logger.exception("scheduler tick failed")
 
 
-socketio.start_background_task(_scheduler)
+def _ensure_scheduler():
+    """Start the background scheduler inside the current worker process."""
+    global _scheduler_pid
+    pid = os.getpid()
+    if _scheduler_pid == pid:
+        return
+    with _scheduler_lock:
+        if _scheduler_pid != pid:
+            _scheduler_pid = pid
+            socketio.start_background_task(_scheduler)
+
+
+_ensure_scheduler()
+
+
+@app.before_request
+def _before_req():
+    _ensure_scheduler()
+
+
+@socketio.on("connect")
+def _connect(*_args):
+    _ensure_scheduler()
 
 
 # --------------------------------------------------------------- routes
