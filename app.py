@@ -11,16 +11,18 @@ import re
 
 from flask import Flask, Response, abort, jsonify, render_template, request
 from flask_socketio import SocketIO
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from rooms import Hub, Settings
 import firebase_auth as fb
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-only-change-me")
 
 origins = [o.strip() for o in os.getenv("LUDO_ALLOWED_ORIGINS", "").split(",") if o.strip()]
 socketio = SocketIO(app, async_mode="threading",
-                    cors_allowed_origins=origins or None,
+                    cors_allowed_origins=origins or "*",
                     ping_interval=20, ping_timeout=30)
 
 
