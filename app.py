@@ -224,6 +224,11 @@ def sitemap_xml():
     return Response(xml, mimetype="application/xml")
 
 
+@app.route("/google0e97bd0ffd7dac39.html")
+def google_verify():
+    return Response("google-site-verification: google0e97bd0ffd7dac39.html", mimetype="text/html")
+
+
 @app.route("/healthz")
 def healthz():
     return jsonify(status="ok", **hub.health())
