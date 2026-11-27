@@ -10,7 +10,7 @@ import os
 import re
 import threading
 
-from flask import Flask, Response, abort, jsonify, render_template, request
+from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory
 from flask_socketio import SocketIO
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -227,6 +227,11 @@ def sitemap_xml():
 @app.route("/google0e97bd0ffd7dac39.html")
 def google_verify():
     return Response("google-site-verification: google0e97bd0ffd7dac39.html", mimetype="text/html")
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return send_from_directory(app.static_folder, "logo.jpg", mimetype="image/jpeg")
 
 
 @app.route("/healthz")
