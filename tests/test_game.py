@@ -19,7 +19,7 @@ def play_out(g, max_actions=200000):
 
 class Simulation(unittest.TestCase):
     def test_every_player_count_and_mode_finishes(self):
-        for n in range(2, 11):
+        for n in range(2, 9):
             for mode in ("first", "ranking"):
                 for quick in (False, True):
                     for seed in range(3):
@@ -33,7 +33,7 @@ class Simulation(unittest.TestCase):
                             self.assertGreaterEqual(len(g.finished), n - 1)
 
     def test_invariants_hold_throughout(self):
-        for n in (2, 5, 10):
+        for n in (2, 5, 8):
             g = LudoGame(n, rng=random.Random(n))
             while not g.over:
                 if g.phase == "roll":
@@ -47,12 +47,76 @@ class Simulation(unittest.TestCase):
                         self.assertTrue(-1 <= p <= g.HOME)
 
     def test_ring_lengths_stay_playable(self):
-        for n in range(2, 11):
-            L = segment_size(n) * n
-            self.assertTrue(26 <= L <= 60, (n, L))
         self.assertEqual(segment_size(4) * 4, 52)
-        self.assertEqual(default_tokens(4), 4)
-        self.assertEqual(default_tokens(10), 2)
+        self.assertEqual(segment_size(6) * 6, 78)
+        self.assertEqual(segment_size(8) * 8, 104)
+        for n in range(2, 9):
+            self.assertEqual(default_tokens(n), 4)
+
+    def test_oct_board_for_7_and_8_players_uses_4p_rules(self):
+        for n in (7, 8):
+            g = LudoGame(n)
+            self.assertEqual((g.L, g.ring_len, g.lane_len, g.seg, g.HOME, g.k), (104, 103, 5, 13, 108, 4))
+            self.assertEqual(g.safe_offsets, (0, 8))
+            self.assertEqual(g.cell(0, 102), 102)
+            self.assertIsNone(g.cell(0, 103))
+            g.tokens[0][0] = 102
+            g.roll(1)
+            self.assertEqual(g.legal_info()[0]["to"], 103)
+            self.assertTrue(g.legal_info()[0]["lane"])
+            g.move(0)
+            g.turn, g.phase = 0, "roll"
+            g.roll(5)
+            g.move(0)
+            self.assertEqual(g.tokens[0][0], g.HOME)
+
+    def test_hex_board_for_5_and_6_players_uses_4p_rules(self):
+        for n in (5, 6):
+            g = LudoGame(n)
+            self.assertEqual((g.L, g.ring_len, g.lane_len, g.seg, g.HOME, g.k), (78, 77, 5, 13, 82, 4))
+            self.assertEqual(g.safe_offsets, (0, 8))
+            self.assertEqual(g.cell(0, 76), 76)
+            self.assertIsNone(g.cell(0, 77))
+            g.tokens[0][0] = 76
+            g.roll(1)
+            self.assertEqual(g.legal_info()[0]["to"], 77)
+            self.assertTrue(g.legal_info()[0]["lane"])
+            g.move(0)
+            g.turn, g.phase = 0, "roll"
+            g.roll(5)
+            g.move(0)
+            self.assertEqual(g.tokens[0][0], g.HOME)
+
+    def test_classic_board_for_2_to_4_players(self):
+        g2 = LudoGame(2)
+        self.assertEqual((g2.L, g2.ring_len, g2.lane_len, g2.seg, g2.HOME, g2.slots), (52, 51, 5, 13, 56, [0, 2]))
+        self.assertEqual(g2.cell(0, 0), 0)
+        self.assertEqual(g2.cell(0, 50), 50)
+        self.assertIsNone(g2.cell(0, 51))
+        self.assertEqual(g2.cell(1, 0), 26)
+        self.assertEqual(g2.cell(1, 26), 0)
+        g3 = LudoGame(3)
+        self.assertEqual((g3.L, g3.ring_len, g3.lane_len, g3.seg, g3.HOME, g3.slots), (52, 51, 5, 13, 56, [0, 1, 2]))
+        g4 = LudoGame(4)
+        self.assertEqual((g4.L, g4.ring_len, g4.lane_len, g4.seg, g4.HOME, g4.slots), (52, 51, 5, 13, 56, [0, 1, 2, 3]))
+
+    def test_classic_home_lane_entry_skips_corner_overshoot(self):
+        g = LudoGame(2)
+        g.tokens[0][0] = 50                              # cell 50, right outside home lane
+        g.tokens[1][0] = 25                              # seat 1 at cell (26+25)%52 == 51
+        g.roll(1)
+        info = g.legal_info()
+        self.assertEqual(info[0]["to"], 51)
+        self.assertTrue(info[0]["lane"])
+        self.assertFalse(info[0]["home"])
+        g.move(0)
+        self.assertEqual(g.tokens[0][0], 51)
+        self.assertEqual(g.tokens[1][0], 25)             # seat 1 on ring cell 51 is untouched
+        g.turn, g.phase = 0, "roll"
+        g.roll(5)
+        self.assertEqual(g.legal, [0])
+        g.move(0)
+        self.assertEqual(g.tokens[0][0], g.HOME)         # exact roll from 51 -> 56 (HOME)
 
 
 class Rules(unittest.TestCase):
@@ -101,6 +165,16 @@ class Rules(unittest.TestCase):
         self.assertEqual(g.stats[1]["captures"], 1)
         self.assertEqual(g.stats[0]["captured"], 1)
         self.assertEqual((g.turn, g.phase), (1, "roll"))   # capture -> extra roll
+
+    def test_two_player_opposite_corners_capture(self):
+        g = self.game(n=2)
+        g.tokens[0][0] = 29                              # cell 29 (non-safe)
+        g.turn = 1
+        g.tokens[1][0] = 0                               # seat 1 starts at cell 26
+        g.roll(3)                                        # lands on cell 29
+        g.move(0)
+        self.assertEqual(g.tokens[0][0], -1)             # captured back to yard
+        self.assertEqual((g.turn, g.phase), (1, "roll"))
 
     def test_no_capture_on_safe_cells(self):
         g = self.game()

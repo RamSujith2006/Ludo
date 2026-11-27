@@ -24,6 +24,13 @@ from typing import Callable, Optional
 
 from game import LudoGame, RuleError, MIN_PLAYERS, MAX_PLAYERS
 
+try:
+    import firebase_auth as _fb   # optional – works without Firebase too
+    _FB_ENABLED = True
+except Exception:
+    _fb = None          # type: ignore
+    _FB_ENABLED = False
+
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"   # no I, O, 0, 1
 BOT_NAMES = ["Ruby", "Jade", "Onyx", "Pixel", "Nova",
              "Echo", "Blaze", "Mango", "Zephyr", "Coco"]
@@ -68,6 +75,9 @@ class Player:
     left: bool = False             # left mid-match; seat is auto-played
     missed: int = 0
     last_seen: float = 0.0
+    # Firebase (optional – set by attach_firebase after sign-in)
+    fb_uid: Optional[str] = None
+    fb_photo: Optional[str] = None
 
 
 @dataclass
@@ -135,6 +145,7 @@ class Hub:
         self.rng = rng or random.SystemRandom()
         self.rooms: dict[str, Room] = {}
         self.sessions: dict[str, tuple[str, str]] = {}   # sid -> (code, uid)
+        self._firebase: dict[str, tuple] = {}  # sid -> (fb_uid, name, photo)
         self.lock = threading.RLock()
         self._last_house = 0.0
 
@@ -518,6 +529,8 @@ class Hub:
             "home": sum(1 for x in g.tokens[s] if x == g.HOME),
             "finished": s in g.finished, "stats": dict(g.stats[s]),
         } for i, s in enumerate(g.ranking)]
+        # Save stats to Firebase asynchronously (best-effort, never blocks gameplay)
+        self._record_firebase_stats(room)
 
     def _timeout(self, room: Room, p: Player) -> None:
         p.missed += 1
@@ -597,3 +610,48 @@ class Hub:
             return {"rooms": len(self.rooms),
                     "players": sum(1 for r in self.rooms.values()
                                    for p in r.players if not p.bot and p.connected)}
+
+    # --------------------------------------------------------- firebase helpers
+    def attach_firebase(self, sid: str, fb_uid: str, name: str, photo: str) -> None:
+        """Called when a client sends a verified Firebase ID token."""
+        if not fb_uid:
+            return
+        self._firebase[sid] = (fb_uid, name, photo)
+        # Update player record if already in a room
+        with self.lock:
+            room, p = self._ctx(sid)
+            if p:
+                p.fb_uid = fb_uid
+                p.fb_photo = photo
+                # Sync Firebase display name as the in-game name if player hasn't
+                # picked a custom one yet (e.g. still using the default "Host")
+                if name and p.name in ("Host", f"Player {room.players.index(p) + 1}"):
+                    p.name = clean_name(name, p.name)
+                self._broadcast(room)
+
+    def _record_firebase_stats(self, room: Room) -> None:
+        """Save match results to Firestore for every signed-in human player."""
+        if not _FB_ENABLED or not _fb:
+            return
+        g = room.game
+        if not g or not room.result:
+            return
+        # Build a rank lookup: seat -> rank (1 = winner)
+        rank_of = {r["color"]: r["rank"] for r in room.result}
+        for seat, p in enumerate(room.players):
+            if p.bot or not p.fb_uid:
+                continue
+            stats = g.stats[seat]
+            won = rank_of.get(seat, 999) == 1
+            tokens_home = sum(1 for x in g.tokens[seat] if x == g.HOME)
+            try:
+                _fb.update_stats(
+                    uid=p.fb_uid,
+                    won=won,
+                    captures=stats.get("captures", 0),
+                    sixes=stats.get("sixes", 0),
+                    rolls=stats.get("rolls", 0),
+                    tokens_home=tokens_home,
+                )
+            except Exception:
+                pass  # never block gameplay on Firestore errors

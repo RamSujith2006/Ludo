@@ -1,26 +1,32 @@
-"""Ludo rules engine for 2-10 players.
+"""Ludo rules engine for 2-8 players.
 
 Pure Python, no web dependencies, so it can be unit-tested and simulated
 without a server.
 
 Board model
 -----------
-The board is a ring of ``L = seg * n`` cells.  Seat ``i`` starts at ring cell
-``i * seg``.  The segment size shrinks as the player count grows so the ring
-stays a playable length (48-60 cells) for every match size instead of simply
-stretching the 4-player board:
+For 2-4 players, the board uses the classic 4-corner 52-cell ring (``seg = 13``,
+``L = 52``), with 2 players placed on opposite corners (slots ``[0, 2]``),
+3 players on ``[0, 1, 2]``, and 4 players on ``[0, 1, 2, 3]``.  For 5-6 players,
+the board uses the 6-arm hexagonal 78-cell ring (``seg = 13``, ``L = 78``), and
+for 7-8 players the 8-arm octagonal 104-cell ring (``seg = 13``, ``L = 104``),
+with the exact same classic rules (4 tokens each, 13 cells per arm, 5-cell home
+lane, safe cells at offsets 0 and 8).  In all three classic layouts each player
+travels ``L - 1`` cells on the ring before entering their 5-cell home lane and
+finishing at ``HOME = L + 4``.  For 9-10 players, the ring has ``L = seg * n``
+cells and a 4-cell home lane:
 
-    2-4 players -> 13 cells per seat   (4 players = the classic 52-cell ring)
-    5-6 players ->  8 cells per seat
-    7-8 players ->  7 cells per seat
+    2-4 players -> 13 cells per corner (classic 4-corner 52-cell ring)
+    5-6 players -> 13 cells per arm    (classic 6-arm 78-cell hex ring)
+    7-8 players -> 13 cells per arm    (classic 8-arm 104-cell oct ring)
     9-10 players -> 6 cells per seat
 
 A token's *progress* ``p`` describes where it is on its own journey:
 
     -1                 in the yard
-    0 .. L-1           on the ring (ring cell = (seat * seg + p) % L)
-    L .. L+3           in the player's private home lane (4 cells)
-    L+4 (== HOME)      finished
+    0 .. ring_len-1    on the ring (ring cell = (slots[seat] * seg + p) % L)
+    ring_len .. HOME-1 in the player's private home lane
+    HOME               finished
 
 Rules (house rules chosen for a long ring and many players)
 -----------------------------------------------------------
@@ -40,7 +46,7 @@ from typing import Optional
 
 LANE_LEN = 4
 MIN_PLAYERS = 2
-MAX_PLAYERS = 10
+MAX_PLAYERS = 8
 COLOR_NAMES = ["Red", "Blue", "Green", "Yellow", "Purple",
                "Orange", "Cyan", "Pink", "Brown", "Slate"]
 
@@ -50,22 +56,25 @@ class RuleError(Exception):
 
 
 def segment_size(n: int) -> int:
-    if n <= 4:
-        return 13
-    if n <= 6:
-        return 8
     if n <= 8:
-        return 7
+        return 13
     return 6
 
 
 def default_tokens(n: int) -> int:
-    """Tokens per player; fewer for big tables so matches stay a sane length."""
-    if n <= 4:
+    """Tokens per player; 4 for classic 2-8 player boards, fewer for 9-10."""
+    if n <= 8:
         return 4
-    if n <= 6:
-        return 3
     return 2
+
+
+def board_slots(n: int) -> list[int]:
+    """Board corner/arm index for each seat; 2 players sit opposite on the 4-player board."""
+    if n == 2:
+        return [0, 2]
+    if n == 3:
+        return [0, 1, 2]
+    return list(range(n))
 
 
 class LudoGame:
@@ -84,9 +93,14 @@ class LudoGame:
         self.rng = rng or random.SystemRandom()
         self.names = list(names) if names else [f"Player {i + 1}" for i in range(n)]
 
+        is_arm_board = n <= 8
+        arm_count = 4 if n <= 4 else (6 if n <= 6 else (8 if n <= 8 else n))
         self.seg = segment_size(n)
-        self.L = self.seg * n
-        self.HOME = self.L + LANE_LEN
+        self.slots = board_slots(n)
+        self.L = self.seg * arm_count
+        self.ring_len = self.L - 1 if is_arm_board else self.L
+        self.lane_len = LANE_LEN + 1 if is_arm_board else LANE_LEN
+        self.HOME = self.ring_len + self.lane_len
         self.safe_offsets = (0, (self.seg * 5) // 8)
 
         self.tokens = [[-1] * self.k for _ in range(n)]
@@ -108,8 +122,8 @@ class LudoGame:
     # ------------------------------------------------------------ geometry
     def cell(self, seat: int, p: int) -> Optional[int]:
         """Ring cell index for a token with progress p (None off the ring)."""
-        if 0 <= p < self.L:
-            return (seat * self.seg + p) % self.L
+        if 0 <= p < self.ring_len:
+            return (self.slots[seat] * self.seg + p) % self.L
         return None
 
     def is_safe(self, cell: int) -> bool:
@@ -126,7 +140,7 @@ class LudoGame:
         return t if t <= self.HOME else None
 
     def _victims(self, seat: int, target: int) -> list[tuple[int, int]]:
-        if target >= self.L:
+        if target >= self.ring_len:
             return []
         c = self.cell(seat, target)
         if self.is_safe(c):
@@ -136,7 +150,7 @@ class LudoGame:
             if s == seat:
                 continue
             for t, p in enumerate(self.tokens[s]):
-                if 0 <= p < self.L and self.cell(s, p) == c:
+                if 0 <= p < self.ring_len and self.cell(s, p) == c:
                     out.append((s, t))
         return out
 
@@ -152,7 +166,7 @@ class LudoGame:
                 "to": to,
                 "capture": len(self._victims(seat, to)),
                 "home": to == self.HOME,
-                "lane": self.L <= to < self.HOME,
+                "lane": self.ring_len <= to < self.HOME,
                 "enter": self.tokens[seat][t] == -1,
             })
         return info
@@ -283,7 +297,7 @@ class LudoGame:
                 if s == seat:
                     continue
                 for p in self.tokens[s]:
-                    if 0 <= p < self.L and self.cell(s, p) == behind:
+                    if 0 <= p < self.ring_len and self.cell(s, p) == behind:
                         hits += 1
         return hits
 
@@ -297,7 +311,7 @@ class LudoGame:
             score = 0.0
             if target == self.HOME:
                 score += 90
-            elif target >= self.L:
+            elif target >= self.ring_len:
                 score += 45
             else:
                 c = self.cell(seat, target)
@@ -308,7 +322,7 @@ class LudoGame:
                     score -= 18 * self._threat(seat, c)
             if p == -1:
                 score += 40
-            elif 0 <= p < self.L:
+            elif 0 <= p < self.ring_len:
                 c0 = self.cell(seat, p)
                 if not self.is_safe(c0) and self._threat(seat, c0):
                     score += 20
@@ -321,7 +335,8 @@ class LudoGame:
     def snapshot(self) -> dict:
         return {
             "n": self.n, "k": self.k, "seg": self.seg, "L": self.L,
-            "home": self.HOME, "lane": LANE_LEN,
+            "ring_len": self.ring_len, "slots": list(self.slots),
+            "home": self.HOME, "lane": self.lane_len,
             "safe": list(self.safe_offsets),
             "mode": self.mode, "quick": self.quick,
             "turn": self.turn, "phase": self.phase,

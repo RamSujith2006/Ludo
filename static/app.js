@@ -62,7 +62,7 @@
     pid: store('pid') || randomId(),
     uid: null, code: store('room') || null,
     st: null, me: -1,
-    count: parseInt(store('count'), 10) || 4,
+    count: Math.min(8, Math.max(2, parseInt(store('count'), 10) || 4)),
     B: null, boardKey: null, tok: new Map(),
     rollSeen: null, dieBusy: false, dieTimer: null,
     startEnd: 0, turnEnd: 0,
@@ -71,6 +71,137 @@
     wasMyTurn: false,
   };
   store('pid', S.pid);
+
+  // --------------------------------------------------------- Firebase auth UI
+  const LA = window.LudoAuth || { ready: false, user: null, profile: null };
+
+  function updateAuthUI(user, profile) {
+    const avatarBtn  = $('#btn-fb-avatar');
+    const profileBtn = $('#btn-topbar-profile');
+    const profOut    = $('#prof-signed-out');
+    const profIn     = $('#prof-signed-in');
+    if (!avatarBtn && !profileBtn) return;
+
+    if (user) {
+      if (avatarBtn)  avatarBtn.hidden  = false;
+      if (profileBtn) profileBtn.hidden = true;
+      if (profOut) profOut.hidden = true;
+      if (profIn)  profIn.hidden  = false;
+      const profPhoto = $('#prof-photo');
+      const profGmail = $('#prof-gmail');
+      if (profPhoto) { profPhoto.src = user.photoURL || ''; profPhoto.style.display = user.photoURL ? '' : 'none'; }
+      if (profGmail) profGmail.textContent = user.email || user.displayName || 'Google Account';
+
+      const img  = $('#fb-avatar-img');
+      const icon = $('#fb-avatar-icon');
+      if (user.photoURL) {
+        img.src          = user.photoURL;
+        img.style.display = 'block';
+        if (icon) icon.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        if (icon) icon.style.display = '';
+      }
+      // Pre-fill name from Google profile if not yet set
+      const ni = $('#name');
+      const gName = (profile && profile.name) || user.displayName || '';
+      if (ni && gName && !store('name')) {
+        ni.value = gName.slice(0, 16);
+        store('name', ni.value);
+        const d = $('#profile-pill-name');
+        if (d) d.textContent = ni.value.trim() || 'Player';
+      }
+      // Update account modal stats
+      const s = (profile && profile.stats) || {};
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('acct-matches', s.matches || 0);
+      setT('acct-wins', s.wins || 0);
+      setT('acct-captures', s.captures || 0);
+      setT('acct-name', profile ? profile.name : user.displayName || '');
+      setT('acct-email', user.email || '');
+      const ap = document.getElementById('acct-photo');
+      if (ap) { ap.src = user.photoURL || ''; ap.style.display = user.photoURL ? '' : 'none'; }
+      // Leaderboard my-stats
+      const lbStats = document.getElementById('lb-my-stats');
+      const lbPrompt = document.getElementById('lb-signin-prompt');
+      if (lbStats)  lbStats.hidden  = false;
+      if (lbPrompt) lbPrompt.style.display = 'none';
+      setT('stat-matches', s.matches || 0);
+      setT('stat-wins', s.wins || 0);
+      setT('stat-hits', s.captures || 0);
+    } else {
+      if (avatarBtn)  avatarBtn.hidden  = true;
+      if (profileBtn) profileBtn.hidden = false;
+      if (profOut) profOut.hidden = false;
+      if (profIn)  profIn.hidden  = true;
+      const lbStats = document.getElementById('lb-my-stats');
+      const lbPrompt = document.getElementById('lb-signin-prompt');
+      if (lbStats)  lbStats.hidden  = true;
+      if (lbPrompt) lbPrompt.style.display = '';
+    }
+  }
+
+  window.addEventListener('ludo-auth', (e) => {
+    const { user, profile } = e.detail;
+    updateAuthUI(user, profile);
+    // Send token to server so it can verify and save stats
+    if (user && LA.getIdToken) {
+      LA.getIdToken().then((token) => {
+        if (token) sock.emit('firebase_token', { token });
+      });
+    }
+  });
+
+  // Google sign-in buttons
+  const gSignIn = async () => {
+    if (!LA.ready) { toast('Firebase not configured', true); return; }
+    try {
+      const res = await LA.signIn();
+      if (res && res.user && res.user.displayName) {
+        const gName = res.user.displayName.slice(0, 16);
+        const ni = $('#name');
+        if (ni && (!ni.value.trim() || ni.value.trim() === 'no')) {
+          ni.value = gName;
+          store('name', gName);
+          const d = $('#profile-pill-name');
+          if (d) d.textContent = gName;
+        }
+      }
+      toast('Signed in with Google!');
+    } catch (e) {
+      if (e && e.code === 'auth/unauthorized-domain') {
+        toast('Add this domain in Firebase Auth → Authorized domains (or use localhost:5000)', true);
+      } else if (e && e.code !== 'auth/popup-closed-by-user') {
+        toast('Sign-in failed: ' + (e.message || 'error'), true);
+      }
+    }
+  };
+  const lbSigninBtn = $('#lb-btn-signin');
+  if (lbSigninBtn) lbSigninBtn.addEventListener('click', gSignIn);
+  const profSigninBtn = $('#prof-btn-signin');
+  if (profSigninBtn) profSigninBtn.addEventListener('click', gSignIn);
+  const profSignoutBtn = $('#prof-btn-signout');
+  if (profSignoutBtn) profSignoutBtn.addEventListener('click', async () => {
+    if (LA.signOut) await LA.signOut();
+    toast('Signed out');
+  });
+
+  // Account modal (avatar click → open account modal)
+  const modalAccount = $('#modal-account');
+  const openAccount  = () => { if (modalAccount) modalAccount.hidden = false; };
+  const closeAccount = () => { if (modalAccount) modalAccount.hidden = true; };
+  const fbAvatarBtn = $('#btn-fb-avatar');
+  if (fbAvatarBtn) fbAvatarBtn.addEventListener('click', openAccount);
+  const closeAcctBtn  = $('#btn-close-account');
+  const closeAcctBtn2 = $('#btn-close-account2');
+  if (closeAcctBtn)  closeAcctBtn.addEventListener('click', closeAccount);
+  if (closeAcctBtn2) closeAcctBtn2.addEventListener('click', closeAccount);
+  if (modalAccount)  modalAccount.addEventListener('click', (e) => { if (e.target === modalAccount) closeAccount(); });
+  const signoutBtn = $('#btn-signout');
+  if (signoutBtn) signoutBtn.addEventListener('click', async () => {
+    if (LA.signOut) await LA.signOut();
+    closeAccount();
+  });
 
   // ------------------------------------------------------------------ ads
   /* Ad slots are plain containers. If AdSense is configured the slot gets an
@@ -103,6 +234,10 @@
   sock.on('connect', () => {
     setConn(true);
     if (S.code) sock.emit('rejoin', { code: S.code, pid: S.pid });
+    // Re-send Firebase token on reconnect
+    if (LA.ready && LA.getIdToken) {
+      LA.getIdToken().then((token) => { if (token) sock.emit('firebase_token', { token }); });
+    }
   });
   sock.on('disconnect', () => setConn(false));
   sock.on('joined', (d) => { S.uid = d.uid; S.code = d.code; store('room', d.code); });
@@ -113,7 +248,7 @@
   sock.on('left', () => resetToHome());
 
   function resetToHome() {
-    S.code = null; S.uid = null; S.st = null; S.me = -1; S.boardKey = null;
+    S.code = null; S.uid = null; S.st = null; S.me = -1; S.B = null; S.boardKey = null;
     store('room', null);
     clearTimeout(S.resultTimer);
     S.resultFor = null; S.resultDismissed = null;
@@ -130,7 +265,7 @@
 
   // ----------------------------------------------------------------- home
   const chips = $('#count-chips');
-  for (let n = 2; n <= 10; n++) {
+  for (let n = 2; n <= 8; n++) {
     chips.append(h('button', {
       class: 'chip', role: 'radio', type: 'button', 'aria-checked': String(n === S.count), 'data-n': String(n), text: String(n),
       onclick: () => {
@@ -159,9 +294,13 @@
   const closeProfile = () => {
     if (modalProfile) modalProfile.hidden = true;
     const n = nameInput.value.trim();
-    if (n) store('name', n);
+    if (n) {
+      store('name', n);
+      if (LA.user && LA.updateDisplayName) LA.updateDisplayName(n).catch(() => {});
+    }
     updateNameDisplay();
   };
+  updateAuthUI(LA.user, LA.profile);
   const editProfBtn = $('#btn-edit-profile');
   if (editProfBtn) editProfBtn.addEventListener('click', openProfile);
   const topbarProfBtn = $('#btn-topbar-profile');
@@ -188,7 +327,61 @@
 
   // Leaderboard modal
   const modalLb = $('#modal-leaderboard');
-  const openLb = (e) => { if (e) e.preventDefault(); if (modalLb) modalLb.hidden = false; };
+  let _lbLoaded = false;
+  const openLb = async (e) => {
+    if (e) e.preventDefault();
+    if (modalLb) modalLb.hidden = false;
+    if (_lbLoaded) return;
+    _lbLoaded = true;
+    // Load leaderboard from Firestore via firebase-auth.js
+    const loading = document.getElementById('lb-loading');
+    const tableWrap = document.getElementById('lb-table-wrap');
+    const empty = document.getElementById('lb-empty');
+    if (LA.ready && LA.getLeaderboard) {
+      try {
+        const rows = await LA.getLeaderboard(20);
+        if (loading) loading.hidden = true;
+        if (!rows.length) {
+          if (empty) empty.style.display = '';
+        } else {
+          const tbody = document.getElementById('lb-body');
+          tbody.replaceChildren();
+          rows.forEach((r, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1);
+            const img = r.photo ? `<img src="${r.photo}" width="22" height="22" style="border-radius:50%;vertical-align:middle;margin-right:6px" alt="">` : '';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${medal}</td><td>${img}${r.name.replace(/</g,'&lt;')}</td><td>${r.wins}</td><td>${r.matches}</td><td>${r.captures}</td>`;
+            tbody.append(tr);
+          });
+          if (tableWrap) tableWrap.hidden = false;
+        }
+      } catch (err) {
+        if (loading) loading.textContent = 'Could not load leaderboard.';
+      }
+    } else {
+      // Fall back to server API if Firebase not configured client-side
+      try {
+        const res = await fetch('/api/leaderboard');
+        const rows = await res.json();
+        if (loading) loading.hidden = true;
+        if (!rows.length) {
+          if (empty) empty.style.display = '';
+        } else {
+          const tbody = document.getElementById('lb-body');
+          tbody.replaceChildren();
+          rows.forEach((r, idx) => {
+            const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${medal}</td><td>${r.name.replace(/</g,'&lt;')}</td><td>${r.wins}</td><td>${r.matches}</td><td>${r.captures}</td>`;
+            tbody.append(tr);
+          });
+          if (tableWrap) tableWrap.hidden = false;
+        }
+      } catch (err) {
+        if (loading) loading.textContent = 'Leaderboard not available (Firebase not configured).';
+      }
+    }
+  };
   const closeLb = () => { if (modalLb) modalLb.hidden = true; };
   const navLb = $('#nav-leaderboard');
   if (navLb) navLb.addEventListener('click', openLb);
@@ -259,7 +452,7 @@
 
   // ---------------------------------------------------------------- lobby
   const lrMax = $('#lr-max');
-  for (let n = 2; n <= 10; n++) lrMax.append(h('option', { value: String(n), text: n + ' players' }));
+  for (let n = 2; n <= 8; n++) lrMax.append(h('option', { value: String(n), text: n + ' players' }));
   const sendConfig = () => sock.emit('config', {
     max_players: parseInt(lrMax.value, 10), tokens: parseInt($('#lr-tokens').value, 10),
     quick: $('#lr-quick').value === '1', mode: $('#lr-mode').value,
@@ -305,16 +498,21 @@
     const ul = $('#seats');
     ul.replaceChildren();
     st.players.forEach((p, i) => {
-      const li = h('li', { class: 'seat' }, swatch(i), h('span', { class: 'nm', text: p.name + (p.uid === S.uid ? ' (you)' : '') }));
-      if (p.uid === st.host) li.append(h('span', { class: 'tag host', text: 'HOST' }));
+      const isMe = p.uid === S.uid;
+      const li = h('li', { class: 'seat' + (isMe ? ' me' : '') }, swatch(i), h('span', { class: 'nm', text: p.name + (isMe ? ' (you)' : '') }));
+      if (p.uid === st.host) li.append(h('span', { class: 'tag host', text: '👑 HOST' }));
       if (p.bot) li.append(h('span', { class: 'tag', text: 'BOT' }));
       if (!p.connected) li.append(h('span', { class: 'tag off', text: 'OFFLINE' }));
-      if (isHost && p.uid !== S.uid) {
+      if (isHost && !isMe) {
         li.append(h('button', { class: 'x', title: 'Remove', 'aria-label': 'Remove ' + p.name, onclick: () => sock.emit('kick', { uid: p.uid }), text: '✕' }));
       }
       ul.append(li);
     });
-    for (let i = n; i < max; i++) ul.append(h('li', { class: 'seat empty' }, h('span', { class: 'nm', text: 'Waiting for player ' + (i + 1) + '…' })));
+    for (let i = n; i < max; i++) {
+      const emptyIcon = svgEl('svg', { class: 'seat-empty-ico', viewBox: '0 0 24 24', width: 20, height: 20, fill: 'currentColor' });
+      emptyIcon.append(svgEl('path', { d: 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z' }));
+      ul.append(h('li', { class: 'seat empty' }, emptyIcon, h('span', { class: 'nm', text: 'Waiting for player ' + (i + 1) + '…' })));
+    }
 
     $('#host-tools').hidden = !isHost;
     $('#btn-bot').disabled = n >= max;
@@ -331,7 +529,10 @@
     const start = $('#btn-start');
     start.hidden = !isHost;
     start.disabled = n < 2;
-    start.textContent = n < 2 ? 'Add a player or bot to start' : 'Start match (' + n + ' players)';
+    const startLbl = $('#btn-start-label');
+    const txt = n < 2 ? 'Add a player or bot to start' : 'Start match (' + n + ' players)';
+    if (startLbl) startLbl.textContent = txt;
+    else start.textContent = txt;
     $('#wait-host').hidden = isHost;
     if (S.adLobby !== 'lobby') { S.adLobby = 'lobby'; mountAd($('#ad-lobby'), 'banner'); }
   }
@@ -361,7 +562,7 @@
     const key = [st.match_no, g.n, g.seg, g.k].join(':');
     if (S.boardKey === key) return;
     S.boardKey = key;
-    const B = LB.layout(g.n, g.seg, g.k);
+    const B = LB.layout(g.n, g.seg, g.k, g.slots);
     B.safe = g.safe;
     S.B = B;
     const svg = $('#board');
@@ -389,8 +590,10 @@
     for (const e of S.tok.values()) {
       e.off = [0, 0]; e.scale = 1;
       const p = e.shown;
+      const ringLen = B.ringLen != null ? B.ringLen : B.L;
       if (p >= 0 && p < B.HOME) {
-        const key = p < B.L ? 'r' + ((e.seat * B.seg + p) % B.L) : 'l' + e.seat + ':' + (p - B.L);
+        const slot = B.slots ? B.slots[e.seat] : e.seat;
+        const key = p < ringLen ? 'r' + ((slot * B.seg + p) % B.L) : 'l' + e.seat + ':' + (p - ringLen);
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(e);
       }
@@ -617,6 +820,20 @@
     ov.hidden = false;
     if (S.adResult !== st.match_no) { S.adResult = st.match_no; mountAd($('#ad-result'), 'postgame'); }
     if (force) ov.scrollTop = 0;
+
+    // Record stats to Firebase (client-side – also done server-side as backup)
+    if (force && S.me >= 0 && LA.ready && LA.recordMatch) {
+      const me = st.result.find((r) => r.uid === S.uid);
+      if (me) {
+        LA.recordMatch({
+          won:        me.rank === 1,
+          captures:   me.stats.captures,
+          sixes:      me.stats.sixes,
+          rolls:      me.stats.rolls,
+          tokensHome: me.home,
+        }).catch(() => {});
+      }
+    }
   }
 
   function handleOverlays(st) {
@@ -665,7 +882,7 @@
     if (st.phase === 'lobby') {
       $('#ov-start').hidden = true;
       $('#ov-result').hidden = true;
-      S.boardKey = null; S.adBanner = null; S.wasMyTurn = false;
+      S.B = null; S.boardKey = null; S.adBanner = null; S.wasMyTurn = false;
       showScreen('lobby');
       renderLobby(st);
     } else {

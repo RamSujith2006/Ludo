@@ -13,6 +13,7 @@ from flask import Flask, Response, abort, jsonify, render_template, request
 from flask_socketio import SocketIO
 
 from rooms import Hub, Settings
+import firebase_auth as fb
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-only-change-me")
@@ -59,6 +60,25 @@ class SocketTransport:
 
 
 hub = Hub(SocketTransport(socketio), Settings.from_env())
+
+# ---------------------------------------------------------------- firebase
+import firebase_auth as fb   # noqa: E402  (import after app/hub)
+
+
+@socketio.on("firebase_token")
+def _fb_token(data=None):
+    """Client sends its Firebase ID token right after connecting.
+    We verify it, attach the Firebase UID to the player so the hub can
+    save stats to Firestore when the match ends.
+    """
+    token = (data or {}).get("token", "")
+    if not token:
+        return
+    claims = fb.verify_token(token)
+    if not claims:
+        return
+    hub.attach_firebase(request.sid, claims.get("uid", ""),
+                        claims.get("name", ""), claims.get("picture", ""))
 
 
 @socketio.on("create")
@@ -157,6 +177,14 @@ def ads_txt():
 @app.route("/healthz")
 def healthz():
     return jsonify(status="ok", **hub.health())
+
+
+@app.route("/api/leaderboard")
+def api_leaderboard():
+    """Return top players from Firestore (or empty list if Firebase not set up)."""
+    import firebase_auth as fb
+    limit = min(int(request.args.get("limit", 20)), 100)
+    return jsonify(fb.get_leaderboard(limit))
 
 
 @app.after_request

@@ -50,7 +50,7 @@ class HubTest(unittest.TestCase):
 
     def make_room(self, n_humans=1, bots=0, **cfg):
         pids = [f"pid-{i:08d}" for i in range(n_humans)]
-        self.hub.create("s0", {"name": "Host", "pid": pids[0], "max_players": 10, **cfg})
+        self.hub.create("s0", {"name": "Host", "pid": pids[0], "max_players": 8, **cfg})
         code = self.tr.last("s0", "joined")["code"]
         for i in range(1, n_humans):
             self.hub.join(f"s{i}", {"code": code, "name": f"P{i}", "pid": pids[i]})
@@ -84,7 +84,7 @@ class HubTest(unittest.TestCase):
         self.assertIn("full", self.tr.last("b", "error_msg")["message"])
 
     def test_every_size_plays_to_a_winner_with_ads_phases(self):
-        for n in range(2, 11):
+        for n in range(2, 9):
             hub = Hub(self.tr, self.s, self.clock, random.Random(n))
             sid = f"g{n}"
             hub.create(sid, {"name": "Host", "pid": f"pid-host{n:04d}", "max_players": n, "mode": "first"})
@@ -228,7 +228,7 @@ class HubTest(unittest.TestCase):
         code, _ = self.make_room(1)
         self.hub.configure("s0", {"max_players": 99, "tokens": 9, "mode": "bogus"})
         cfg = self.state("s0")["cfg"]
-        self.assertEqual((cfg["max_players"], cfg["tokens"], cfg["mode"]), (10, 0, "first"))
+        self.assertEqual((cfg["max_players"], cfg["tokens"], cfg["mode"]), (8, 0, "first"))
 
 
 if __name__ == "__main__":

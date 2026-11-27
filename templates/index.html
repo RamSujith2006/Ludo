@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ludo Party - Online Ludo for 2 to 10 Players</title>
-<meta name="description" content="Play Ludo online with friends. Create a private room, share the code and play with 2 to 10 players on a custom circular board. Free, in your browser, no sign-up.">
+<title>Ludo Party - Online Ludo for 2 to 8 Players</title>
+<meta name="description" content="Play Ludo online with friends. Create a private room, share the code and play with 2 to 8 players on classic square, hexagonal, and octagonal boards. Free, in your browser, no sign-up.">
 <meta name="theme-color" content="#070b1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
 
@@ -13,8 +13,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
 {% if ads.client %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
+
+<!-- Firebase SDK (compat build so we can use firebase.auth() / firebase.firestore()) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="{{ url_for('static', filename='firebase-config.js') }}?v=3"></script>
+<script src="{{ url_for('static', filename='firebase-auth.js') }}?v=3"></script>
 </head>
 <body>
 <!-- Top Navbar -->
@@ -72,11 +79,22 @@
       <i class="conn-dot"></i>
       <span class="conn-text">Online</span>
     </div>
+
+    <!-- User avatar (shown when signed in) -->
+    <button class="topbar-avatar-btn fb-avatar" id="btn-fb-avatar" title="Account" aria-label="Account" hidden>
+      <img id="fb-avatar-img" src="" alt="" width="28" height="28" style="border-radius:50%;display:none">
+      <svg id="fb-avatar-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+      </svg>
+    </button>
+
+    <!-- Signed-out fallback profile button -->
     <button class="topbar-avatar-btn" id="btn-topbar-profile" title="Player Profile / Edit Name" aria-label="Player profile">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
       </svg>
     </button>
+
     <button class="topbar-icon-btn" id="btn-fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -92,8 +110,8 @@
     <div class="hero-section">
       <div class="hero-accent-bar" aria-hidden="true"></div>
       <div class="hero-content">
-        <h1 class="hero-title">Ludo for <span class="highlight-cyan">2–10</span> <span class="highlight-gradient">players</span></h1>
-        <p class="hero-subtitle">Make a private room, share the code, and play together in your browser.<br>Bigger tables get a custom circular board, so everyone gets a proper start.</p>
+        <h1 class="hero-title">Ludo for <span class="highlight-cyan">2–8</span> <span class="highlight-gradient">players</span></h1>
+        <p class="hero-subtitle">Make a private room, share the code, and play together in your browser.<br>Classic 4-player rules across square, hexagonal (5–6), and octagonal (7–8) boards.</p>
       </div>
     </div>
 
@@ -113,7 +131,7 @@
           </div>
         </div>
 
-        <!-- Chips 2-10 in 2 rows -->
+        <!-- Chips 2-8 in 2 rows -->
         <div id="count-chips" class="chips chips-grid" role="radiogroup" aria-labelledby="count-label"></div>
 
         <!-- Room Options -->
@@ -228,41 +246,76 @@
   <!-- LOBBY SCREEN -->
   <section id="screen-lobby" class="screen" aria-label="Lobby">
     <div class="lobby">
-      <div class="card code-card">
-        <div class="field-label">Room code</div>
-        <div class="big-code" id="lobby-code">-----</div>
-        <div class="row">
-          <button id="btn-copy-code" class="btn small">Copy code</button>
-          <button id="btn-copy-link" class="btn small">Copy invite link</button>
-          <button id="btn-share" class="btn small" hidden>Share&hellip;</button>
+      <!-- Top Room Code Banner -->
+      <div class="lobby-hero">
+        <div class="lobby-code-stage">
+          <div class="lobby-crown" aria-hidden="true">👑</div>
+          <div class="lobby-code-box">
+            <div class="big-code" id="lobby-code">-----</div>
+          </div>
         </div>
-        <p class="hint">Friends can join with this code or the invite link until the match starts.</p>
+        <div class="lobby-share-row">
+          <button id="btn-copy-code" class="lobby-pill-btn pill-blue" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copy Code</span>
+          </button>
+          <button id="btn-copy-link" class="lobby-pill-btn pill-purple" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Copy Invite Link</span>
+          </button>
+          <button id="btn-share" class="lobby-pill-btn pill-green" type="button" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Share&hellip;</span>
+          </button>
+        </div>
+        <div class="lobby-hint-pill">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <span>Friends can join with this code or the invite link until the match starts.</span>
+        </div>
       </div>
 
-      <div class="card">
-        <div class="seats-head"><h2>Players <span id="seat-count" class="pill"></span></h2></div>
+      <!-- Players Card -->
+      <div class="card lobby-card">
+        <div class="seats-head">
+          <div class="lobby-card-title">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            <h2>Players</h2>
+            <span id="seat-count" class="pill lobby-count-pill"></span>
+          </div>
+        </div>
         <ul id="seats" class="seats"></ul>
         <div id="host-tools" class="host-tools" hidden>
-          <button id="btn-bot" class="btn small">+ Add a bot</button>
+          <button id="btn-bot" class="btn-add-bot" type="button">
+            <span class="bot-ico" aria-hidden="true">🤖</span>
+            <span>Add a bot</span>
+          </button>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Match rules</h2>
-        <div id="lobby-rules-host" class="opts" hidden>
-          <label>Seats
+      <!-- Match Rules Card -->
+      <div class="card lobby-card">
+        <div class="lobby-card-title" style="margin-bottom:14px">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <h2>Match Rules</h2>
+        </div>
+        <div id="lobby-rules-host" class="rule-pills" hidden>
+          <label class="rule-pill">
+            <span class="rule-lbl">👥 Seats</span>
             <select id="lr-max"></select>
           </label>
-          <label>Tokens each
+          <label class="rule-pill">
+            <span class="rule-lbl">🪙 Tokens each</span>
             <select id="lr-tokens">
               <option value="0">Auto</option><option value="1">1</option><option value="2">2</option>
               <option value="3">3</option><option value="4">4</option>
             </select>
           </label>
-          <label>Leaving the yard
+          <label class="rule-pill">
+            <span class="rule-lbl">🎲 Leaving the yard</span>
             <select id="lr-quick"><option value="0">Classic - roll a 6</option><option value="1">Quick - any roll</option></select>
           </label>
-          <label>Match ends
+          <label class="rule-pill">
+            <span class="rule-lbl">🏆 Match ends</span>
             <select id="lr-mode"><option value="first">When someone wins</option><option value="ranking">After full ranking</option></select>
           </label>
         </div>
@@ -270,9 +323,13 @@
       </div>
 
       <div class="lobby-actions">
-        <button id="btn-start" class="btn primary big" hidden>Start match</button>
+        <button id="btn-start" class="btn-start-glow" hidden>
+          <span class="start-bot-ico" aria-hidden="true">🤖</span>
+          <span id="btn-start-label">Add a player or bot to start</span>
+          <span class="start-chevron" aria-hidden="true">›</span>
+        </button>
         <p id="wait-host" class="hint" hidden>Waiting for the host to start the match&hellip;</p>
-        <button id="btn-leave-lobby" class="btn ghost">Leave room</button>
+        <button id="btn-leave-lobby" class="btn ghost small">Leave room</button>
       </div>
 
       <div id="ad-lobby" class="ad-slot ad-banner" aria-label="Advertisement"></div>
@@ -339,6 +396,24 @@
       <button class="modal-close-btn" id="btn-close-profile" aria-label="Close modal">&times;</button>
     </div>
     <div class="modal-body">
+      <!-- Google Account section -->
+      <div id="prof-signed-out" class="prof-google-box">
+        <button type="button" class="btn-google-signin btn-google-full" id="prof-btn-signin">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Continue with Google (Gmail)</span>
+        </button>
+        <div class="prof-divider"><span>or choose a nickname</span></div>
+      </div>
+
+      <div id="prof-signed-in" class="prof-signed-in" hidden>
+        <img id="prof-photo" src="" alt="" width="40" height="40" class="prof-photo">
+        <div class="prof-acct-meta">
+          <div id="prof-gmail" class="prof-gmail"></div>
+          <div class="prof-synced">Synced with Google</div>
+        </div>
+        <button type="button" class="btn small btn-signout" id="prof-btn-signout">Sign out</button>
+      </div>
+
       <label for="name" class="modal-label">Your Nickname</label>
       <div class="modal-input-wrap">
         <input id="name" maxlength="16" placeholder="e.g. Meera" autocomplete="nickname" aria-label="Your nickname" class="modal-input">
@@ -367,7 +442,7 @@
           <div class="howto-num">1</div>
           <div class="howto-desc">
             <h4>Players &amp; Colours</h4>
-            <p>2–10 players. Each player chooses a colour: <strong>Red, Blue, Green, Yellow, Purple, Orange</strong>, and more depending on the match size.</p>
+            <p>2–8 players. Each player chooses a colour: <strong>Red, Blue, Green, Yellow, Purple, Orange</strong>, and more depending on the match size.</p>
           </div>
         </div>
         <div class="howto-item">
@@ -452,15 +527,59 @@
       <button class="modal-close-btn" id="btn-close-leaderboard" aria-label="Close modal">&times;</button>
     </div>
     <div class="modal-body">
-      <div class="stats-summary">
+      <!-- My stats (shown when signed in) -->
+      <div id="lb-my-stats" class="stats-summary" hidden>
         <div class="stat-pill"><span class="stat-num" id="stat-matches">0</span><span class="stat-lbl">Matches</span></div>
         <div class="stat-pill"><span class="stat-num" id="stat-wins">0</span><span class="stat-lbl">Wins</span></div>
         <div class="stat-pill"><span class="stat-num" id="stat-hits">0</span><span class="stat-lbl">Captures</span></div>
       </div>
-      <p class="modal-hint" style="text-align:center;margin-top:16px;">Play games with friends to track your win record and stats!</p>
+      <!-- Sign-in prompt (shown when signed out) -->
+      <div id="lb-signin-prompt" class="lb-signin-prompt">
+        <p class="modal-hint" style="text-align:center;margin-top:0">Sign in with Google to track your stats and appear on the leaderboard.</p>
+        <button class="btn-google-signin btn-google-full" id="lb-btn-signin">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          Sign in with Google
+        </button>
+      </div>
+      <!-- Global top players -->
+      <div class="lb-section-title">🏆 Top Players</div>
+      <div id="lb-loading" class="modal-hint" style="text-align:center">Loading…</div>
+      <div id="lb-table-wrap" class="table-wrap" hidden>
+        <table class="results lb-table">
+          <thead><tr><th>#</th><th>Player</th><th>Wins</th><th>Matches</th><th>Captures</th></tr></thead>
+          <tbody id="lb-body"></tbody>
+        </table>
+      </div>
+      <p id="lb-empty" class="modal-hint" style="text-align:center;display:none">No players yet — be the first!</p>
     </div>
     <div class="modal-footer">
       <button class="btn-create-glow modal-save-btn" id="btn-close-lb">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Account (signed-in state) -->
+<div id="modal-account" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-acct-title">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 id="modal-acct-title">Your Account</h3>
+      <button class="modal-close-btn" id="btn-close-account" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body acct-body">
+      <img id="acct-photo" src="" alt="" width="72" height="72" class="acct-avatar">
+      <div class="acct-info">
+        <div id="acct-name" class="acct-name"></div>
+        <div id="acct-email" class="acct-email muted"></div>
+      </div>
+      <div class="acct-stats stats-summary" style="margin-top:16px">
+        <div class="stat-pill"><span class="stat-num" id="acct-matches">0</span><span class="stat-lbl">Matches</span></div>
+        <div class="stat-pill"><span class="stat-num" id="acct-wins">0</span><span class="stat-lbl">Wins</span></div>
+        <div class="stat-pill"><span class="stat-num" id="acct-captures">0</span><span class="stat-lbl">Captures</span></div>
+      </div>
+    </div>
+    <div class="modal-footer" style="display:flex;gap:10px">
+      <button class="btn btn-signout" id="btn-signout">Sign out</button>
+      <button class="btn-create-glow modal-save-btn" id="btn-close-account2" style="flex:1">Close</button>
     </div>
   </div>
 </div>
@@ -516,8 +635,8 @@
 (function () {
   var chain = [
     ["{{ url_for('static', filename='vendor/socket.io.min.js') }}", "https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"],
-    ["{{ url_for('static', filename='board.js') }}"],
-    ["{{ url_for('static', filename='app.js') }}"]
+    ["{{ url_for('static', filename='board.js') }}?v=4"],
+    ["{{ url_for('static', filename='app.js') }}?v=4"]
   ];
   function load(i) {
     if (i >= chain.length) return;
