@@ -230,6 +230,38 @@ class HubTest(unittest.TestCase):
         cfg = self.state("s0")["cfg"]
         self.assertEqual((cfg["max_players"], cfg["tokens"], cfg["mode"]), (8, 0, "first"))
 
+    def test_offline_players_skipped_and_last_online_player_wins(self):
+        # 2 humans: 1 goes offline -> remaining online player wins immediately
+        self.make_room(2)
+        self.hub.start("s0")
+        self.advance(self.s.pregame_seconds + 0.5)
+        self.hub.disconnect("s1")
+        self.advance(self.s.away_seconds + 0.5)
+        st = self.state("s0")
+        self.assertEqual(st["phase"], "finished")
+        self.assertEqual(st["result"][0]["uid"], self.tr.last("s0", "joined")["uid"])
+
+        # 3 humans: 1 goes offline -> remaining 2 keep playing; 2nd leaves -> 1st wins
+        hub = Hub(self.tr, self.s, self.clock, random.Random(7))
+        pids = ["pid-a0000000", "pid-b0000000", "pid-c0000000"]
+        hub.create("h0", {"name": "A", "pid": pids[0], "max_players": 3})
+        code = self.tr.last("h0", "joined")["code"]
+        hub.join("h1", {"code": code, "name": "B", "pid": pids[1]})
+        hub.join("h2", {"code": code, "name": "C", "pid": pids[2]})
+        hub.start("h0")
+        self.clock.t += self.s.pregame_seconds + 0.5
+        hub.tick_all()
+        hub.disconnect("h1")
+        self.clock.t += self.s.away_seconds + 0.5
+        hub.tick_all()
+        st = self.tr.last("h0", "state")
+        self.assertEqual(st["phase"], "playing")
+        self.assertTrue(st["players"][1]["away"])
+        hub.leave("h2")
+        st = self.tr.last("h0", "state")
+        self.assertEqual(st["phase"], "finished")
+        self.assertEqual(st["result"][0]["name"], "A")
+
 
 if __name__ == "__main__":
     unittest.main()    

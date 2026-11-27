@@ -112,6 +112,7 @@ class LudoGame:
         self.sixes_row = 0
         self.legal: list[int] = []
         self.finished: list[int] = []
+        self.inactive: set[int] = set()
         self.ranking: list[int] = []
         self.over = False
         self.last_move: Optional[dict] = None
@@ -268,10 +269,31 @@ class LudoGame:
         self.legal = []
         for i in range(1, self.n + 1):
             s = (self.turn + i) % self.n
-            if s not in self.finished:
+            if s not in self.finished and s not in self.inactive:
                 self.turn = s
                 break
         self.phase = "roll"
+
+    def set_active(self, seat: int, active: bool) -> None:
+        """Mark a seat active or inactive (offline/left). Skips inactive turns."""
+        if active:
+            self.inactive.discard(seat)
+        else:
+            self.inactive.add(seat)
+            if not self.over and self.turn == seat:
+                self._advance()
+
+    def declare_winner(self, winner_seat: int) -> None:
+        """End the match early when only one active player remains online."""
+        if self.over:
+            return
+        self.over = True
+        self.phase = "over"
+        self.legal = []
+        rest = [s for s in range(self.n) if s not in self.finished and s != winner_seat]
+        rest.sort(key=lambda s: (s in self.inactive, -self._progress(s)))
+        self.ranking = list(self.finished) + [winner_seat] + rest
+        self._say(winner_seat, f"{self.names[winner_seat]} wins — other players went offline!")
 
     def _progress(self, seat: int) -> int:
         return sum(max(p, 0) for p in self.tokens[seat])

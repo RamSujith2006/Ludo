@@ -253,6 +253,8 @@ class Hub:
         p.away = False
         p.left = False
         p.missed = 0
+        if room.phase == "playing" and room.game is not None:
+            room.game.set_active(room.players.index(p), True)
         self.sessions[sid] = (room.code, p.uid)
         self.t.join(sid, room.code)
         self._joined(room, p)
@@ -324,6 +326,8 @@ class Hub:
         else:
             p.left = True
             p.away = True
+            if room.phase == "playing" and room.game is not None:
+                self._mark_inactive(room, p, "left the match")
         self._after_membership(room)
 
     def _delete_room(self, room: Room) -> None:
@@ -532,17 +536,56 @@ class Hub:
         # Save stats to Firebase asynchronously (best-effort, never blocks gameplay)
         self._record_firebase_stats(room)
 
+    def _mark_inactive(self, room: Room, p: Player, reason: str) -> bool:
+        """Skip an offline/away/left human instead of playing as a bot.
+        If only 1 active player remains, declare them the winner immediately.
+        Returns True if the match finished.
+        """
+        g = room.game
+        if not g or g.over:
+            return False
+        seat = room.players.index(p)
+        p.away = True
+        if seat not in g.inactive:
+            g._say(seat, f"{p.name} {reason}")
+        g.set_active(seat, False)
+        active = [s for s in range(g.n) if s not in g.finished and s not in g.inactive]
+        if len(active) == 1:
+            g.declare_winner(active[0])
+            self._finish(room)
+            return True
+        return False
+
     def _timeout(self, room: Room, p: Player) -> None:
         p.missed += 1
         if p.missed >= 2 and not p.away:
-            p.away = True
-            seat = room.players.index(p)
-            room.game._say(seat, f"{p.name} is away - a bot will play for them")
+            self._mark_inactive(room, p, "is away")
 
     def _tick_game(self, room: Room, now: float) -> None:
         g = room.game
+        changed = False
+        # Mark humans who stayed disconnected past away_seconds as offline/inactive
+        for q in room.players:
+            if not q.bot and not q.left and not q.away and not q.connected:
+                if now - q.last_seen >= self.s.away_seconds:
+                    changed = True
+                    if self._mark_inactive(room, q, "went offline"):
+                        self._broadcast(room)
+                        return
+        if changed:
+            room.input_since = now
+            self._broadcast(room)
+
         p = room.players[g.turn]
-        auto = self._is_auto(p)
+        if not p.bot and (p.away or p.left):
+            if self._mark_inactive(room, p, "is away"):
+                self._broadcast(room)
+                return
+            room.input_since = now
+            self._broadcast(room)
+            return
+
+        auto = p.bot
         waited = now - room.input_since
         if g.phase == "roll":
             if auto:
@@ -550,7 +593,11 @@ class Hub:
                     self._do_roll(room, now)
             elif waited >= self._limit(p):
                 self._timeout(room, p)
-                self._do_roll(room, now)
+                if not g.over and not p.away:
+                    self._do_roll(room, now)
+                else:
+                    room.input_since = now
+                    self._broadcast(room)
         elif g.phase == "move":
             if now < room.pace_until:
                 return                       # let the dice / animation play
@@ -563,7 +610,11 @@ class Hub:
                 self._do_move(room, g.choose_token(), now)
             elif waited >= self._limit(p):
                 self._timeout(room, p)
-                self._do_move(room, g.choose_token(), now)
+                if not g.over and not p.away:
+                    self._do_move(room, g.choose_token(), now)
+                else:
+                    room.input_since = now
+                    self._broadcast(room)
 
     # ------------------------------------------------------------ scheduler
     def tick_all(self) -> None:
