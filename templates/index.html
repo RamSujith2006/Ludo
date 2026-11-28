@@ -9,6 +9,7 @@
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{{ request.url_root }}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Ludo 8">
 <meta property="og:title" content="Ludo 8 - Play 2 to 8 Player Ludo Online Free">
 <meta property="og:description" content="Play 2 to 8 player Ludo online with friends! Classic 4-player rules on square, 6-player hex, and 8-player octagonal boards.">
 <meta property="og:url" content="{{ request.url_root }}">
@@ -17,6 +18,15 @@
 <meta name="theme-color" content="#070b1a">
 <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='logo.jpg') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.jpg') }}">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Ludo 8",
+  "alternateName": "Ludo 8 Player Online",
+  "url": "{{ request.url_root }}"
+}
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
