@@ -2231,15 +2231,32 @@ main {
 
 .opts-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 10px;
   margin-bottom: 18px;
 }
-@media (max-width: 520px) {
-  .opts-list { grid-template-columns: 1fr; }
+.opts-list .opt-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.opts-list .opt-label { font-size: 0.8rem; margin-bottom: 5px; }
-.opts-list .select-wrap select { height: 42px; font-size: 0.88rem; padding: 0 28px 0 10px; }
+.opts-list .opt-label {
+  font-size: 0.88rem;
+  margin-bottom: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.opts-list .select-wrap {
+  flex: 1;
+  min-width: 0;
+  max-width: 210px;
+}
+.opts-list .select-wrap select {
+  height: 40px;
+  font-size: 0.88rem;
+  padding: 0 32px 0 12px;
+}
 .card,
 .game-players-card,
 .log-details {
