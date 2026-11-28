@@ -159,14 +159,12 @@
       const res = await LA.signIn();
       if (res && res.user && res.user.displayName) {
         const gName = res.user.displayName.slice(0, 16);
-        const ni = $('#name');
-        if (ni && (!ni.value.trim() || ni.value.trim() === 'no')) {
-          ni.value = gName;
-          store('name', gName);
-          const d = $('#profile-pill-name');
-          if (d) d.textContent = gName;
-        }
+        store('name', gName);
+        const d = $('#profile-pill-name');
+        if (d) d.textContent = gName;
       }
+      const mp = $('#modal-profile');
+      if (mp) mp.hidden = true;
       toast('Signed in with Google!');
     } catch (e) {
       if (e && e.code === 'auth/unauthorized-domain') {
@@ -279,42 +277,30 @@
       },
     }));
   }
-  const nameInput = $('#name');
-  nameInput.value = store('name') || '';
+  const currentName = () => ((LA.user && ((LA.profile && LA.profile.name) || LA.user.displayName)) || store('name') || '').trim().slice(0, 16);
   const updateNameDisplay = () => {
     const d = $('#profile-pill-name');
-    if (d) d.textContent = nameInput.value.trim() || 'Player';
+    if (d) d.textContent = currentName() || 'Sign in';
   };
   updateNameDisplay();
-  nameInput.addEventListener('input', updateNameDisplay);
 
   // Profile modal
   const modalProfile = $('#modal-profile');
   const openProfile = () => {
-    if (modalProfile) {
-      modalProfile.hidden = false;
-      nameInput.focus();
-    }
+    if (modalProfile) modalProfile.hidden = false;
   };
   const closeProfile = () => {
     if (modalProfile) modalProfile.hidden = true;
-    const n = nameInput.value.trim();
-    if (n) {
-      store('name', n);
-      if (LA.user && LA.updateDisplayName) LA.updateDisplayName(n).catch(() => {});
-    }
     updateNameDisplay();
   };
-  updateAuthUI(LA.user, LA.profile);
   const editProfBtn = $('#btn-edit-profile');
   if (editProfBtn) editProfBtn.addEventListener('click', openProfile);
   const topbarProfBtn = $('#btn-topbar-profile');
   if (topbarProfBtn) topbarProfBtn.addEventListener('click', openProfile);
   const closeProfBtn = $('#btn-close-profile');
   if (closeProfBtn) closeProfBtn.addEventListener('click', closeProfile);
-  const saveProfBtn = $('#btn-save-profile');
-  if (saveProfBtn) saveProfBtn.addEventListener('click', closeProfile);
   if (modalProfile) modalProfile.addEventListener('click', (e) => { if (e.target === modalProfile) closeProfile(); });
+  updateAuthUI(LA.user, LA.profile);
 
   // How to play modal
   const modalHowto = $('#modal-howto');
@@ -423,9 +409,9 @@
   codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btn-join').click(); });
 
   function requireName() {
-    const name = nameInput.value.trim();
+    const name = currentName();
     if (!name) {
-      toast('Please enter your name first');
+      toast('Please sign in with Google first');
       openProfile();
       return null;
     }
@@ -451,8 +437,8 @@
   const invite = new URLSearchParams(location.search).get('room');
   if (invite) {
     codeInput.value = invite.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-    toast('Enter your name and press Join room');
-    (nameInput.value ? $('#btn-join') : nameInput).focus();
+    toast('Press Join room to enter');
+    $('#btn-join').focus();
   }
 
   // ---------------------------------------------------------------- lobby

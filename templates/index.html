@@ -37,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=7">
 {% if ads.client %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
 
 <!-- Firebase SDK (compat build so we can use firebase.auth() / firebase.firestore()) -->
@@ -87,10 +87,6 @@
     <a href="#rooms" class="nav-link" id="nav-rooms">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
       <span>Rooms</span>
-    </a>
-    <a href="#leaderboard" class="nav-link" id="nav-leaderboard">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-2.34"/><path d="M14 14.66V17c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-2.34"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
-      <span>Leaderboard</span>
     </a>
     <a href="#howto" class="nav-link" id="nav-howto">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -404,7 +400,7 @@
   </section>
 </main>
 
-<!-- Modal: Player Name / Profile -->
+<!-- Modal: Player Profile (Google Sign-In) -->
 <div id="modal-profile" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-profile-title">
   <div class="modal-card">
     <div class="modal-header">
@@ -412,13 +408,11 @@
       <button class="modal-close-btn" id="btn-close-profile" aria-label="Close modal">&times;</button>
     </div>
     <div class="modal-body">
-      <!-- Google Account section -->
       <div id="prof-signed-out" class="prof-google-box">
         <button type="button" class="btn-google-signin btn-google-full" id="prof-btn-signin">
           <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
           <span>Continue with Google (Gmail)</span>
         </button>
-        <div class="prof-divider"><span>or choose a nickname</span></div>
       </div>
 
       <div id="prof-signed-in" class="prof-signed-in" hidden>
@@ -429,15 +423,6 @@
         </div>
         <button type="button" class="btn small btn-signout" id="prof-btn-signout">Sign out</button>
       </div>
-
-      <label for="name" class="modal-label">Your Nickname</label>
-      <div class="modal-input-wrap">
-        <input id="name" maxlength="16" placeholder="e.g. Meera" autocomplete="nickname" aria-label="Your nickname" class="modal-input">
-      </div>
-      <p class="modal-hint">This name will be visible to everyone at the table and in the match results.</p>
-    </div>
-    <div class="modal-footer">
-      <button class="btn-create-glow modal-save-btn" id="btn-save-profile">Save &amp; Continue</button>
     </div>
   </div>
 </div>
@@ -651,8 +636,8 @@
 (function () {
   var chain = [
     ["{{ url_for('static', filename='vendor/socket.io.min.js') }}", "https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"],
-    ["{{ url_for('static', filename='board.js') }}?v=6"],
-    ["{{ url_for('static', filename='app.js') }}?v=6"]
+    ["{{ url_for('static', filename='board.js') }}?v=7"],
+    ["{{ url_for('static', filename='app.js') }}?v=7"]
   ];
   function load(i) {
     if (i >= chain.length) return;
