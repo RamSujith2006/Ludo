@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ludo Party - Play 2 to 8 Player Ludo Online Free</title>
-<meta name="description" content="Play 2, 3, 4, 5, 6, 7, and 8 player Ludo online with friends in your browser! Create a private room, share the code, and play Ludo Party on classic square, hexagonal, and octagonal boards.">
-<meta name="keywords" content="ludo party, 8 player ludo, 6 player ludo, play ludo online, multiplayer ludo, ludo with friends, browser ludo game">
+<title>Ludo 8 - Play 2 to 8 Player Ludo Online Free</title>
+<meta name="description" content="Play 2, 3, 4, 5, 6, 7, and 8 player Ludo online with friends in your browser! Create a private room, share the code, and play Ludo 8 on classic square, hexagonal, and octagonal boards.">
+<meta name="keywords" content="ludo 8, 8 player ludo, 6 player ludo, ludo party, play ludo online, multiplayer ludo, ludo with friends, browser ludo game">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{{ request.url_root }}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ludo Party - Play 2 to 8 Player Ludo Online Free">
+<meta property="og:title" content="Ludo 8 - Play 2 to 8 Player Ludo Online Free">
 <meta property="og:description" content="Play 2 to 8 player Ludo online with friends! Classic 4-player rules on square, 6-player hex, and 8-player octagonal boards.">
 <meta property="og:url" content="{{ request.url_root }}">
 <meta property="og:image" content="{{ url_for('static', filename='logo.jpg', _external=True) }}">
@@ -21,7 +21,7 @@
 {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  "name": "Ludo Party - 2 to 8 Player Online Ludo",
+  "name": "Ludo 8 - 2 to 8 Player Online Ludo",
   "description": "Free browser multiplayer Ludo game for 2 to 8 players with classic, 6-player hexagonal, and 8-player octagonal boards.",
   "genre": "Board Game",
   "playMode": "MultiPlayer",
@@ -37,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
 {% if ads.client %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
 
 <!-- Firebase SDK (compat build so we can use firebase.auth() / firebase.firestore()) -->
@@ -51,7 +51,7 @@
 <!-- Top Navbar -->
 <header class="topbar">
   <div class="topbar-left">
-    <a class="brand" href="/" aria-label="Ludo Party home">
+    <a class="brand" href="/" aria-label="Ludo 8 home">
       <span class="brand-die-icon" aria-hidden="true">
         <svg viewBox="0 0 36 36" width="32" height="32" class="die-3d-svg">
           <defs>
@@ -75,7 +75,7 @@
           </g>
         </svg>
       </span>
-      <span class="brand-text">Ludo <span class="brand-party">Party</span></span>
+      <span class="brand-text">Ludo <span class="brand-party">8</span></span>
     </a>
   </div>
 
@@ -225,15 +225,17 @@
             </div>
           </div>
 
-          <div class="code-input-wrapper">
-            <svg class="code-input-lock" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-            <input id="join-code" class="code-input-field" maxlength="5" placeholder="e.g. ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
-          </div>
+          <div class="join-row">
+            <div class="code-input-wrapper">
+              <svg class="code-input-lock" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+              <input id="join-code" class="code-input-field" maxlength="5" placeholder="e.g. ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
+            </div>
 
-          <button id="btn-join" class="btn-join-glow" type="button">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-            <span>Join room</span>
-          </button>
+            <button id="btn-join" class="btn-join-glow" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              <span>Join room</span>
+            </button>
+          </div>
 
           <div class="hint-join-bar">
             <svg class="hint-icon-info" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
@@ -383,18 +385,18 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card game-players-card">
           <h3>Players</h3>
           <ul id="players" class="players"></ul>
         </div>
 
-        <div class="card">
-          <h3>Game log</h3>
+        <details class="card log-details" id="log-details" open>
+          <summary class="log-summary"><h3>Game log</h3><span class="log-chev" aria-hidden="true">▾</span></summary>
           <ul id="log" class="log" aria-live="off"></ul>
-        </div>
+        </details>
 
         <div id="ad-banner" class="ad-slot ad-banner" aria-label="Advertisement"></div>
-        <button id="btn-leave-game" class="btn ghost small">Leave match</button>
+        <button id="btn-leave-game" class="btn-leave-game">🚪 Leave match</button>
       </aside>
     </div>
   </section>
@@ -456,7 +458,7 @@
     <div class="modal-header">
       <div class="modal-title-with-icon">
         <div class="htp-play-circle" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="8,5 19,12 8,19"/></svg></div>
-        <h3 id="modal-howto-title">How to Play Ludo Party</h3>
+        <h3 id="modal-howto-title">How to Play Ludo 8</h3>
       </div>
       <button class="modal-close-btn" id="btn-close-howto" aria-label="Close modal">&times;</button>
     </div>
@@ -649,7 +651,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <footer class="foot">
-  <span>Ludo Party &middot; Free to play. Ads help keep it running.</span>
+  <span>Ludo 8 &middot; Free to play. Ads help keep it running.</span>
   <a href="/privacy">Privacy &amp; ads</a>
 </footer>
 
@@ -659,8 +661,8 @@
 (function () {
   var chain = [
     ["{{ url_for('static', filename='vendor/socket.io.min.js') }}", "https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"],
-    ["{{ url_for('static', filename='board.js') }}?v=4"],
-    ["{{ url_for('static', filename='app.js') }}?v=4"]
+    ["{{ url_for('static', filename='board.js') }}?v=5"],
+    ["{{ url_for('static', filename='app.js') }}?v=5"]
   ];
   function load(i) {
     if (i >= chain.length) return;

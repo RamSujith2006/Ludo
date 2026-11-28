@@ -1,4 +1,4 @@
-/* Ludo Party - browser client.
+/* Ludo 8 - browser client.
  * Talks to the server over Socket.IO. The server is authoritative: this file
  * only sends intents (create / join / roll / move) and renders the state it gets back.
  */
@@ -260,7 +260,12 @@
   }
 
   function showScreen(name) {
+    document.body.dataset.screen = name;
     for (const el of document.querySelectorAll('.screen')) el.classList.toggle('active', el.id === 'screen-' + name);
+    if (name === 'game' && window.innerWidth <= 820) {
+      const ld = $('#log-details');
+      if (ld) ld.open = false;
+    }
   }
 
   // ----------------------------------------------------------------- home
@@ -760,7 +765,7 @@
     // attention cue when it becomes your turn in a background tab
     const nowMine = myRoll || myMove;
     if (nowMine && !S.wasMyTurn) {
-      if (document.hidden) document.title = '🎲 Your turn! – Ludo Party';
+      if (document.hidden) document.title = '🎲 Your turn! – Ludo 8';
       if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) { /* ignore */ } }
     }
     S.wasMyTurn = nowMine;

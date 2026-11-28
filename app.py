@@ -1,4 +1,4 @@
-"""Ludo Party - Flask + Flask-SocketIO web server.
+"""Ludo 8 - Flask + Flask-SocketIO web server.
 
 Run locally:      python app.py
 Run in production: gunicorn --worker-class gthread --threads 100 --workers 1 app:app
