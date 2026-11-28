@@ -2203,7 +2203,43 @@ main {
   }
 }
 
-/* ============================================= NEON & MOBILE-FIRST POLISH */
+.floating-profile-pill {
+  display: none !important;
+}
+
+.topbar-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(14, 22, 50, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e2e8f0;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.topbar-profile-pill:hover {
+  background: rgba(24, 36, 82, 0.95);
+  border-color: #38bdf8;
+}
+.topbar-profile-pill .pill-caret { color: #94a3b8; font-size: 0.78rem; }
+
+.opts-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+@media (max-width: 520px) {
+  .opts-list { grid-template-columns: 1fr; }
+}
+.opts-list .opt-label { font-size: 0.8rem; margin-bottom: 5px; }
+.opts-list .select-wrap select { height: 42px; font-size: 0.88rem; padding: 0 28px 0 10px; }
 .card,
 .game-players-card,
 .log-details {
