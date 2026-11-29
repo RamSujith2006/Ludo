@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy &amp; ads - Ludo 8</title>
-<meta name="robots" content="noindex">
+<title>About &amp; Privacy - Ludriva (Ludo 8)</title>
+<meta name="robots" content="index, follow">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/"><span class="brand-die" aria-hidden="true">&#127922;</span> Ludo 8</a></header>
+<header class="topbar"><a class="brand" href="/"><span class="brand-die" aria-hidden="true">&#127922;</span> Ludriva &middot; Ludo 8</a></header>
 <main>
   <article class="card prose">
-    <h1>Privacy &amp; advertising</h1>
-    <p class="muted">Template text &mdash; review it, add your contact details, and adapt it to the laws that apply to you before going live.</p>
+    <h1>About Ludriva (Ludo 8) &amp; Privacy Policy</h1>
+    <p class="muted">Ludriva (Ludo 8) is a free browser multiplayer Ludo game for 2 to 8 players with classic square, 6-player hexagonal, and 8-player octagonal boards.</p>
 
     <h2>What we keep</h2>
     <ul>
-      <li>The nickname you type and a random player ID. Both are stored in your browser (local storage) so you can reconnect to a match after a refresh.</li>
-      <li>Room and match state (players, tokens, dice results) is held in the server's memory only while a room exists. Idle rooms are deleted automatically. There are no accounts and no match history yet.</li>
+      <li>If you sign in with Google (via Firebase Authentication), we store your display name, profile photo URL, and match statistics (matches played, wins, captures) in Cloud Firestore.</li>
+      <li>A random player session ID is stored in your browser (local storage) so you can reconnect to an active match after a refresh.</li>
+      <li>Room and match state (players, tokens, dice results) is held in the server's memory only while a room exists. Idle rooms are deleted automatically.</li>
     </ul>
 
     <h2>Advertising</h2>
@@ -26,8 +27,8 @@
     {% else %}No advertising network is configured on this deployment yet.{% endif %}</p>
     <p>Ads appear before a match starts, after it ends, and in a banner beside the board &mdash; never over the playable board during a game. Please don't click ads to support the site; accidental or artificial clicks are against ad-network policy and can get a site banned.</p>
 
-    <h2>Contact</h2>
-    <p>Add an email address or contact form here.</p>
+    <h2>About &amp; Contact</h2>
+    <p>For questions, feedback, or support, contact us at <a href="mailto:ludrivaludo@gmail.com">ludrivaludo@gmail.com</a>.</p>
     <p><a class="btn" href="/">Back to the game</a></p>
   </article>
 </main>
