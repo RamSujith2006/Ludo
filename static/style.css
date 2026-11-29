@@ -2409,3 +2409,84 @@ main {
     transition: none !important;
   }
 }
+
+
+/* Fix mobile horizontal overflow on Lobby & Overlays */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.lobby {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lobby-hero,
+.lobby-card,
+.lobby-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.lobby-hint-pill {
+  max-width: 100%;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.lobby-hint-pill svg {
+  flex-shrink: 0;
+}
+
+.overlay {
+  padding: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .lobby-code-box {
+    padding: 10px 26px;
+    max-width: 100%;
+  }
+  .big-code {
+    font-size: 2.1rem;
+  }
+  .lobby-pill-btn {
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    gap: 6px;
+  }
+  .lobby-hint-pill {
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    border-radius: 16px;
+  }
+  .lobby-card {
+    padding: 14px 12px;
+  }
+  .seats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seat {
+    min-width: 0;
+    padding: 9px 12px;
+  }
+  .rule-pills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rule-pill select {
+    max-width: none;
+  }
+  .btn-start-glow {
+    padding: 13px 44px 13px 18px;
+    font-size: 0.98rem;
+  }
+}
