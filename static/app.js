@@ -138,6 +138,9 @@
       const lbPrompt = document.getElementById('lb-signin-prompt');
       if (lbStats)  lbStats.hidden  = true;
       if (lbPrompt) lbPrompt.style.display = '';
+      store('name', null);
+      const pillNm = $('#profile-pill-name');
+      if (pillNm) pillNm.textContent = 'Sign in';
     }
   }
 
@@ -277,7 +280,12 @@
       },
     }));
   }
-  const currentName = () => ((LA.user && ((LA.profile && LA.profile.name) || LA.user.displayName)) || store('name') || '').trim().slice(0, 16);
+  const currentName = () => {
+    if (LA.ready) {
+      return (LA.user ? ((LA.profile && LA.profile.name) || LA.user.displayName || 'Player') : '').trim().slice(0, 16);
+    }
+    return (store('name') || '').trim().slice(0, 16);
+  };
   const updateNameDisplay = () => {
     const d = $('#profile-pill-name');
     if (d) d.textContent = currentName() || 'Sign in';
@@ -409,6 +417,11 @@
   codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#btn-join').click(); });
 
   function requireName() {
+    if (LA.ready && !LA.user) {
+      toast('Please sign in with Google to play', true);
+      openProfile();
+      return null;
+    }
     const name = currentName();
     if (!name) {
       toast('Please sign in with Google first');
