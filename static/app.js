@@ -67,7 +67,7 @@
     rollSeen: null, dieBusy: false, dieTimer: null,
     startEnd: 0, turnEnd: 0,
     adStart: null, adResult: null, adBanner: null, adLobby: null,
-    resultTimer: null, resultFor: null, resultDismissed: null,
+    resultTimer: null, resultFor: null, resultDismissed: null, recordedMatch: null,
     wasMyTurn: false,
   };
   store('pid', S.pid);
@@ -824,10 +824,16 @@
     ov.hidden = false;
     if (S.adResult !== st.match_no) { S.adResult = st.match_no; mountAd($('#ad-result'), 'postgame'); }
     if (force) ov.scrollTop = 0;
+  }
 
-    // Record stats to Firebase (client-side – also done server-side as backup)
-    if (force && S.me >= 0 && LA.ready && LA.recordMatch) {
-      const me = st.result.find((r) => r.uid === S.uid);
+  function handleOverlays(st) {
+    $('#ov-start').hidden = st.phase !== 'starting';
+    if (st.phase === 'starting') renderStartOverlay(st);
+
+    // Record stats to Firebase immediately when match finishes (once per match_no)
+    if (st.phase === 'finished' && S.recordedMatch !== st.match_no && S.me >= 0 && LA.ready && LA.recordMatch) {
+      S.recordedMatch = st.match_no;
+      const me = st.result && st.result.find((r) => r.uid === S.uid);
       if (me) {
         LA.recordMatch({
           won:        me.rank === 1,
@@ -835,14 +841,14 @@
           sixes:      me.stats.sixes,
           rolls:      me.stats.rolls,
           tokensHome: me.home,
-        }).catch(() => {});
+        }).catch((err) => {
+          console.error('Failed to save match stats:', err);
+          if (err && err.code === 'permission-denied') {
+            toast('Firestore permission denied — check Firebase Firestore Rules', true);
+          }
+        });
       }
     }
-  }
-
-  function handleOverlays(st) {
-    $('#ov-start').hidden = st.phase !== 'starting';
-    if (st.phase === 'starting') renderStartOverlay(st);
 
     if (st.phase === 'finished') {
       if (S.resultDismissed === st.match_no) return;
