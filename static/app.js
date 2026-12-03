@@ -115,7 +115,7 @@
       roll: () => play('roll', () => [0, 0.07, 0.15, 0.24, 0.34, 0.45].forEach((d, i) => {
         tone(220 + (i % 3) * 65 + Math.random() * 40, 0.045, 'triangle', 0.09, d);
       })),
-      step: () => play('step', () => tone(440, 0.055, 'sine', 0.1), true),
+      step: () => play('step', () => tone(440, 0.055, 'sine', 0.1)),
       enter: () => play('enter', () => { tone(392, 0.09, 'triangle', 0.13, 0); tone(587, 0.14, 'triangle', 0.14, 0.07); }),
       capture: () => play('capture', () => { tone(320, 0.12, 'sawtooth', 0.12, 0); tone(180, 0.2, 'sawtooth', 0.14, 0.08); }),
       home: () => play('home', () => { tone(523, 0.1, 'triangle', 0.14, 0); tone(659, 0.1, 'triangle', 0.14, 0.09); tone(784, 0.18, 'triangle', 0.15, 0.18); }),
@@ -738,7 +738,8 @@
     if (hit) SFX.capture();
     else if (homed) SFX.home();
     else if (entered) SFX.enter();
-    else if (stepped) SFX.step();
+    else if (stepped && !S.steppedMove) { SFX.step(); S.steppedMove = true; }
+    if (!changed) S.steppedMove = false;
     if (changed) renderTokens();
   }
   setInterval(stepTokens, 130);
