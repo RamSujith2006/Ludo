@@ -663,14 +663,18 @@
 
   function ensureBoard(st) {
     const g = st.game;
-    const key = [st.match_no, g.n, g.seg, g.k].join(':');
+    const viewSeat = st.local ? 0 : Math.max(0, S.me);
+    const key = [st.match_no, g.n, g.seg, g.k, viewSeat].join(':');
     if (S.boardKey === key) return;
     S.boardKey = key;
     const B = LB.layout(g.n, g.seg, g.k, g.slots);
     B.safe = g.safe;
+    B.rotDeg = LB.boardRotation ? LB.boardRotation(B, viewSeat) : 0;
     S.B = B;
+    S.rotDeg = B.rotDeg;
     const svg = $('#board');
-    svg.innerHTML = LB.staticSvg(B, st.players);
+    const rotG = svgEl('g', { id: 'board-rot', transform: 'rotate(' + B.rotDeg + ')' });
+    rotG.innerHTML = LB.staticSvg(B, st.players);
     const layer = svgEl('g', { id: 'tokens' });
     S.tok = new Map();
     for (let s = 0; s < g.n; s++) {
@@ -681,7 +685,9 @@
         layer.append(el);
       }
     }
-    svg.append(layer);
+    rotG.append(layer);
+    svg.innerHTML = '';
+    svg.append(rotG);
     renderTokens();
     S.rollSeen = null;
     S.adBanner = null;
@@ -709,7 +715,7 @@
     }
     for (const e of S.tok.values()) {
       const q = B.tokenXY(e.seat, e.shown, e.t);
-      e.el.style.transform = 'translate(' + (q.x + e.off[0]).toFixed(1) + 'px,' + (q.y + e.off[1]).toFixed(1) + 'px) scale(' + e.scale + ')';
+      e.el.style.transform = 'translate(' + (q.x + e.off[0]).toFixed(1) + 'px,' + (q.y + e.off[1]).toFixed(1) + 'px) scale(' + e.scale + ') rotate(' + (-(S.rotDeg || 0)) + 'deg)';
     }
   }
 

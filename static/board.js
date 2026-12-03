@@ -277,8 +277,11 @@
           out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(B.tr + 6)}" fill="${col}" stroke="#1e293b" stroke-width="2"/>`);
         }
         const nm = players && players[seat] ? players[seat].name : CLASSIC_NAMES[corner];
-        out.push(`<rect x="${f(yc.x - 62)}" y="${f(yy + yS - 26)}" width="124" height="22" rx="11" fill="#0f172a" fill-opacity="0.82"/>`);
-        out.push(`<text class="yard-name" x="${f(yc.x)}" y="${f(yy + yS - 15)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 14))}</text>`);
+        const rot = B.rotDeg || 0;
+        out.push(`<g transform="translate(${f(yc.x)},${f(yc.y)}) rotate(${f(-rot)})">`);
+        out.push(`<rect x="-62" y="${f(yS / 2 - 26)}" width="124" height="22" rx="11" fill="#0f172a" fill-opacity="0.82"/>`);
+        out.push(`<text class="yard-name" x="0" y="${f(yS / 2 - 15)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 14))}</text>`);
+        out.push('</g>');
         out.push('</g>');
       } else {
         out.push('<g class="yard yard-empty" opacity="0.42">');
@@ -507,7 +510,9 @@
       out.push(`<g transform="translate(${f(midX)},${f(midY)}) rotate(${f(tabDeg)})">`);
       out.push(`<rect x="-92" y="-34" width="184" height="34" rx="8" fill="${col}" stroke="#1e293b" stroke-width="2.5"/>`);
       if (seat >= 0) {
-        out.push(`<text class="yard-name" y="-17" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 14))}</text>`);
+        const effDeg = (((tabDeg + (B.rotDeg || 0)) % 360) + 540) % 360 - 180;
+        const flip = effDeg > 90 || effDeg < -90 ? ' transform="rotate(180,0,-17)"' : '';
+        out.push(`<text class="yard-name" y="-17"${flip} text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 14))}</text>`);
       }
       out.push('</g>');
 
@@ -746,8 +751,11 @@
       if (seat >= 0) {
         const nm = players && players[seat] ? players[seat].name : armNames[a];
         const lc = { x: 416 * Math.cos(ya), y: 416 * Math.sin(ya) };
-        out.push(`<rect x="${f(lc.x - 50)}" y="${f(lc.y - 11)}" width="100" height="22" rx="11" fill="#0f172a" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.3"/>`);
-        out.push(`<text class="yard-name" x="${f(lc.x)}" y="${f(lc.y)}" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 11))}</text>`);
+        const rot = B.rotDeg || 0;
+        out.push(`<g transform="translate(${f(lc.x)},${f(lc.y)}) rotate(${f(-rot)})">`);
+        out.push('<rect x="-50" y="-11" width="100" height="22" rx="11" fill="#0f172a" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.3"/>');
+        out.push(`<text class="yard-name" x="0" y="0" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 11))}</text>`);
+        out.push('</g>');
       }
       out.push('</g>');
     }
@@ -841,8 +849,20 @@
     return { offsets, scale: 0.5 };
   }
 
+  /** Rotation in degrees around (0,0) to place `mySeat` in the bottom-right corner. */
+  function boardRotation(B, mySeat) {
+    if (!B || mySeat == null || mySeat < 0) return 0;
+    const slot = B.slots ? B.slots[mySeat] : mySeat;
+    if (slot == null || slot < 0) return 0;
+    if (B.boardType === 'classic') return ((2 - slot + 4) % 4) * 90;
+    if (B.boardType === 'hex') return ((2 - slot + 6) % 6) * 60;
+    if (B.boardType === 'oct') return ((3 - slot + 8) % 8) * 45;
+    if (B.n) return 45 - ((slot * 360) / B.n - 90);
+    return 0;
+  }
+
   return {
     COLORS, INK, NAMES, R, HUB, YARD_R, YARD_DIST, LANE,
-    layout, stackLayout, staticSvg, shorten
+    layout, stackLayout, staticSvg, boardRotation, shorten
   };
 });
