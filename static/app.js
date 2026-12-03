@@ -544,14 +544,23 @@
   // ---------------------------------------------------------------- board
   function makeToken(seat, t) {
     const B = S.B;
+    const r = B.tr;
+    const w = r * 1.12;
+    const cy = -r * 0.22;
+    const tipY = r * 1.08;
+    const f = (v) => v.toFixed(1);
+    const pinD = `M 0 ${f(tipY)} C ${f(-w * 0.55)} ${f(tipY - r * 0.45)} ${f(-w)} ${f(cy + r * 0.35)} ${f(-w)} ${f(cy)} A ${f(w)} ${f(w)} 0 1 1 ${f(w)} ${f(cy)} C ${f(w)} ${f(cy + r * 0.35)} ${f(w * 0.55)} ${f(tipY - r * 0.45)} 0 ${f(tipY)} Z`;
+
     const g = svgEl('g', { class: 'token' });
     g.append(
-      svgEl('circle', { class: 'hit-area', r: B.tr + 9, fill: 'transparent' }),
-      svgEl('circle', { class: 'body', r: B.tr, fill: playerCol(seat), stroke: '#fff', 'stroke-width': 3 }),
+      svgEl('circle', { class: 'hit-area', r: r + 9, fill: 'transparent' }),
+      svgEl('path', { class: 'body', d: pinD, fill: '#f8fafc', stroke: '#1e293b', 'stroke-width': 2.2 }),
+      svgEl('circle', { cx: 0, cy: f(cy), r: f(r * 0.72), fill: playerCol(seat), stroke: '#1e293b', 'stroke-width': 1.8 }),
+      svgEl('circle', { cx: f(-r * 0.22), cy: f(cy - r * 0.24), r: f(r * 0.22), fill: '#ffffff', 'fill-opacity': 0.32, 'pointer-events': 'none' }),
     );
     const label = svgEl('text', {
-      class: 'lbl', 'text-anchor': 'middle', 'dominant-baseline': 'central',
-      'font-size': (B.tr * 1.05).toFixed(1), fill: playerInk(seat),
+      class: 'lbl', x: 0, y: f(cy), 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': (r * 0.85).toFixed(1), fill: playerInk(seat),
     });
     label.textContent = String(t + 1);
     g.append(label);
