@@ -374,9 +374,9 @@
   function hexYardOffsets(k) {
     switch (k) {
       case 1: return [[0, 0]];
-      case 2: return [[-28, 0], [28, 0]];
-      case 3: return [[-28, -22], [28, -22], [0, 24]];
-      default: return [[-30, -30], [30, -30], [-30, 30], [30, 30]];
+      case 2: return [[-26, 0], [26, 0]];
+      case 3: return [[-26, -22], [26, -22], [0, 24]];
+      default: return [[-26, -26], [26, -26], [-26, 26], [26, 26]];
     }
   }
 
@@ -385,23 +385,23 @@
       ? slots
       : Array.from({ length: n }, (_, i) => i);
     const L = seg * 6, ringLen = L - 1, laneLen = 5, HOME = ringLen + laneLen;
-    const R_HEX = 486;
     const W = 38;
     const H = 51;
     const HUB_R = 3 * W;                        // 114: flat edge width == 3*W
     const inner_r = HUB_R * Math.sqrt(3) / 2;   // ~98.73: apothem of center hexagon
-    const YARD_DIST = 345;
-    const YARD_R = 90;
+    const R_ARM_OUT = inner_r + 6 * H;          // ~404.73: outer tip of each arm
+    const YARD_DIST = 286;
+    const YARD_R = 76;
     const cr = 18;
     const tr = 14;
 
     // 6 arms clockwise starting at 12 o'clock (-90°):
-    // Yellow (12), Orange (2), Red (4), Purple (6), Blue (8), Green (10)
+    // Purple (12), Green (2), Red (4), Blue (6), Indigo (8), Lime (10)
     const armAngle = Array.from({ length: 6 }, (_, a) => (a * Math.PI) / 3 - Math.PI / 2);
-    const armColors = ['#f5b301', '#f97316', '#e5484d', '#a8209d', '#2563eb', '#16a34a'];
-    const armInk    = ['#2b2100', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff'];
-    const armNames  = ['Yellow', 'Orange', 'Red', 'Purple', 'Blue', 'Green'];
-    const starColors = ['#16a34a', '#d97706', '#eab308', '#e5484d', '#a8209d', '#2563eb'];
+    const armColors = ['#a8209d', '#16a34a', '#ef4444', '#2563eb', '#5b3cc4', '#84a814'];
+    const armInk    = ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff'];
+    const armNames  = ['Purple', 'Green', 'Red', 'Blue', 'Indigo', 'Lime'];
+    const starColors = ['#84a814', '#a8209d', '#16a34a', '#ef4444', '#2563eb', '#5b3cc4'];
 
     const cellXY = (theta, row, col) => {
       const dx = Math.cos(theta), dy = Math.sin(theta);
@@ -462,7 +462,7 @@
       n, seg, k, L, ringLen, laneLen, HOME, slots: activeSlots,
       cr, tr, spacing: H, ring, lane, hub, yard,
       yardCenter, laneAngle, laneStep: H, tokenXY,
-      boardType: 'hex', R_HEX, HUB_R, YARD_R, W, H, inner_r,
+      boardType: 'hex', R_ARM_OUT, HUB_R, YARD_R, YARD_DIST, W, H, inner_r,
       armAngle, armColors, armInk, armNames, starColors, allYardCenter,
       colors, ink, names
     };
@@ -472,32 +472,56 @@
     const out = [];
     const f = v => v.toFixed(1);
     const {
-      k, slots, R_HEX, HUB_R, YARD_R, W, H, inner_r,
+      k, slots, R_ARM_OUT, HUB_R, YARD_R, W, H, inner_r,
       armAngle, armColors, armNames, starColors, allYardCenter
     } = B;
 
-    out.push('<defs>' +
-      '<radialGradient id="hubRed" cx="50%" cy="45%" r="60%">' +
-        '<stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/>' +
-      '</radialGradient>' +
-      '<filter id="cardShadow" x="-20%" y="-20%" width="140%" height="140%">' +
-        '<feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.28"/>' +
-      '</filter>' +
-    '</defs>');
+    // 1. Six colored wedge yards between the 6 arms (forming a 12-sided board)
+    const emptyOffsets = hexYardOffsets(k);
+    for (let a = 0; a < 6; a++) {
+      const seat = slots.indexOf(a);
+      const t0 = armAngle[a];
+      const t1 = armAngle[(a + 1) % 6];
+      const ya = t0 + Math.PI / 6;
+      const col = armColors[a];
+      const dimmed = seat < 0;
 
-    // 1. Outer regular white hexagon board (flat top/bottom, pointed left/right)
-    const hexPts = Array.from({ length: 6 }, (_, i) => {
-      const a = (i * Math.PI) / 3;
-      return `${f(R_HEX * Math.cos(a))},${f(R_HEX * Math.sin(a))}`;
-    }).join(' ');
-    out.push(`<polygon points="${hexPts}" fill="#fffdf6" stroke="#1e293b" stroke-width="6"/>`);
-    const innerHexPts = Array.from({ length: 6 }, (_, i) => {
-      const a = (i * Math.PI) / 3;
-      return `${f((R_HEX - 7) * Math.cos(a))},${f((R_HEX - 7) * Math.sin(a))}`;
-    }).join(' ');
-    out.push(`<polygon points="${innerHexPts}" fill="none" stroke="#d9c9a1" stroke-width="2"/>`);
+      const hubPt = { x: HUB_R * Math.cos(ya), y: HUB_R * Math.sin(ya) };
+      const p0 = {
+        x: R_ARM_OUT * Math.cos(t0) - 1.5 * W * Math.sin(t0),
+        y: R_ARM_OUT * Math.sin(t0) + 1.5 * W * Math.cos(t0)
+      };
+      const p1 = {
+        x: R_ARM_OUT * Math.cos(t1) + 1.5 * W * Math.sin(t1),
+        y: R_ARM_OUT * Math.sin(t1) - 1.5 * W * Math.cos(t1)
+      };
+      const yc = allYardCenter[a];
 
-    // 2. Central hexagonal hub (6 colored triangles) + central medallion
+      out.push(`<g${seat >= 0 ? ` id="yard-${seat}"` : ''} class="yard${dimmed ? ' yard-empty' : ''}"${dimmed ? ' opacity="0.4"' : ''}>`);
+
+      // Outer player name tab along the outer edge of the wedge
+      const midX = (p0.x + p1.x) / 2, midY = (p0.y + p1.y) / 2;
+      const tabDeg = (ya * 180) / Math.PI + 90;
+      const nm = seat >= 0 ? (players && players[seat] ? players[seat].name : armNames[a]) : armNames[a];
+      out.push(`<g transform="translate(${f(midX)},${f(midY)}) rotate(${f(tabDeg)})">`);
+      out.push(`<rect x="-92" y="-34" width="184" height="34" rx="8" fill="${col}" stroke="#1e293b" stroke-width="2.5"/>`);
+      if (seat >= 0) {
+        out.push(`<text class="yard-name" y="-17" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 14))}</text>`);
+      }
+      out.push('</g>');
+
+      // Wedge triangle yard + inner circle ring + 4 white token slots
+      out.push(`<polygon class="yard-ring" points="${f(hubPt.x)},${f(hubPt.y)} ${f(p0.x)},${f(p0.y)} ${f(p1.x)},${f(p1.y)}" fill="${col}" stroke="#1e293b" stroke-width="2.8"/>`);
+      out.push(`<circle cx="${f(yc.x)}" cy="${f(yc.y)}" r="${YARD_R}" fill="${col}" stroke="#1e293b" stroke-width="2"/>`);
+
+      const holes = seat >= 0 ? B.yard[seat] : emptyOffsets.map(([ox, oy]) => ({ x: yc.x + ox, y: yc.y + oy }));
+      for (const q of holes) {
+        out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(B.tr + 5)}" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>`);
+      }
+      out.push('</g>');
+    }
+
+    // 2. Central hexagonal hub (6 colored triangles) + dark hex emblem with 6-pip die
     for (let a = 0; a < 6; a++) {
       const theta = armAngle[a];
       const a1 = theta - Math.PI / 6;
@@ -506,9 +530,15 @@
       const p2 = { x: HUB_R * Math.cos(a2), y: HUB_R * Math.sin(a2) };
       out.push(`<polygon points="0,0 ${f(p1.x)},${f(p1.y)} ${f(p2.x)},${f(p2.y)}" fill="${armColors[a]}" stroke="#1e293b" stroke-width="2"/>`);
     }
-    out.push('<circle r="40" fill="#fffdf6" fill-opacity="0.85" stroke="#1e293b" stroke-width="2"/>');
-    out.push('<circle r="33" fill="url(#hubRed)" stroke="#fffdf6" stroke-width="2"/>');
-    out.push('<text y="2" text-anchor="middle" dominant-baseline="central" font-size="28">&#127942;</text>');
+    const midHexPts = Array.from({ length: 6 }, (_, i) => {
+      const a = (i * Math.PI) / 3 + Math.PI / 6;
+      return `${f(52 * Math.cos(a))},${f(52 * Math.sin(a))}`;
+    }).join(' ');
+    out.push(`<polygon points="${midHexPts}" fill="#3b0764" stroke="#1e293b" stroke-width="2.5"/>`);
+    out.push('<rect x="-24" y="-24" width="48" height="48" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>');
+    for (const [px, py] of [[-12, -10], [0, -10], [12, -10], [-12, 10], [0, 10], [12, 10]]) {
+      out.push(`<circle cx="${px}" cy="${py}" r="4.2" fill="#1e293b"/>`);
+    }
 
     // 3. Six arms (6 rows x 3 columns each; row 1 = outer tip, row 6 = hub edge)
     for (let a = 0; a < 6; a++) {
@@ -525,55 +555,28 @@
         // Right column in world coords (clockwise side) sits at x = -1.5*W
         const rx = -1.5 * W;
         const isStart = row === 2;
-        out.push(`<rect x="${f(rx)}" y="${f(y)}" width="${W}" height="${H}" fill="${isStart ? col : '#ffffff'}" fill-opacity="${isStart ? '0.24' : '1'}" stroke="#1e293b" stroke-width="1.4"/>`);
+        out.push(`<rect x="${f(rx)}" y="${f(y)}" width="${W}" height="${H}" fill="${isStart ? col : '#ffffff'}" fill-opacity="${isStart ? '0.28' : '1'}" stroke="#1e293b" stroke-width="1.5"/>`);
         if (isStart) {
-          // Bold inward arrow pointing toward the center hub (-y in local coords)
-          out.push(`<path d="M${f(rx + W * 0.5)} ${f(cy - 14)} L${f(rx + W * 0.22)} ${f(cy - 1)} L${f(rx + W * 0.39)} ${f(cy - 1)} L${f(rx + W * 0.39)} ${f(cy + 14)} L${f(rx + W * 0.61)} ${f(cy + 14)} L${f(rx + W * 0.61)} ${f(cy - 1)} L${f(rx + W * 0.78)} ${f(cy - 1)} Z" fill="#1e293b"/>`);
+          out.push(`<path d="M${f(rx + W * 0.5)} ${f(cy - 14)} L${f(rx + W * 0.22)} ${f(cy - 1)} L${f(rx + W * 0.39)} ${f(cy - 1)} L${f(rx + W * 0.39)} ${f(cy + 14)} L${f(rx + W * 0.61)} ${f(cy + 14)} L${f(rx + W * 0.61)} ${f(cy - 1)} L${f(rx + W * 0.78)} ${f(cy - 1)} Z" fill="${col}"/>`);
         }
 
         // Center column: row 1 is outer tip shared track (white); rows 2..6 are 5 colored home-lane cells
         const cx = -0.5 * W;
         if (row === 1) {
-          out.push(`<rect x="${f(cx)}" y="${f(y)}" width="${W}" height="${H}" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>`);
+          out.push(`<rect x="${f(cx)}" y="${f(y)}" width="${W}" height="${H}" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>`);
         } else {
-          out.push(`<rect x="${f(cx)}" y="${f(y)}" width="${W}" height="${H}" fill="${col}" stroke="#1e293b" stroke-width="1.4"/>`);
+          out.push(`<rect x="${f(cx)}" y="${f(y)}" width="${W}" height="${H}" fill="${col}" stroke="#1e293b" stroke-width="1.5"/>`);
           out.push(`<polygon points="0,${f(cy - 10)} -6,${f(cy + 5)} 6,${f(cy + 5)}" fill="#ffffff" opacity="0.88"/>`);
         }
 
         // Left column in world coords (counter-clockwise side) sits at x = +0.5*W
         const lx = 0.5 * W;
-        out.push(`<rect x="${f(lx)}" y="${f(y)}" width="${W}" height="${H}" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>`);
+        out.push(`<rect x="${f(lx)}" y="${f(y)}" width="${W}" height="${H}" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>`);
         if (row === 3) {
           out.push(`<text x="${f(lx + W * 0.5)}" y="${f(cy + 1)}" text-anchor="middle" dominant-baseline="central" fill="${starCol}" font-size="27" font-weight="900">&#9733;</text>`);
         }
       }
       out.push('</g>');
-    }
-
-    // 4. Six circular yards (active seats get id="yard-${seat}", unused 6th yard for 5p is dimmed)
-    const emptyOffsets = hexYardOffsets(k);
-    for (let a = 0; a < 6; a++) {
-      const seat = slots.indexOf(a);
-      const yc = allYardCenter[a];
-      const col = armColors[a];
-      if (seat >= 0) {
-        const nm = players && players[seat] ? players[seat].name : armNames[a];
-        out.push(`<g id="yard-${seat}" class="yard">`);
-        out.push(`<circle class="yard-ring" cx="${f(yc.x)}" cy="${f(yc.y)}" r="${YARD_R}" fill="${col}" stroke="#1e293b" stroke-width="3" filter="url(#cardShadow)"/>`);
-        for (const q of B.yard[seat]) {
-          out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(B.tr + 5)}" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>`);
-        }
-        out.push(`<rect x="${f(yc.x - 58)}" y="${f(yc.y + YARD_R - 14)}" width="116" height="24" rx="12" fill="#0f172a" fill-opacity="0.88" stroke="#ffffff" stroke-width="1.5"/>`);
-        out.push(`<text class="yard-name" x="${f(yc.x)}" y="${f(yc.y + YARD_R - 2)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 12))}</text>`);
-        out.push('</g>');
-      } else {
-        out.push('<g class="yard yard-empty" opacity="0.45">');
-        out.push(`<circle cx="${f(yc.x)}" cy="${f(yc.y)}" r="${YARD_R}" fill="${col}" stroke="#1e293b" stroke-width="3"/>`);
-        for (const [ox, oy] of emptyOffsets) {
-          out.push(`<circle cx="${f(yc.x + ox)}" cy="${f(yc.y + oy)}" r="${f(B.tr + 5)}" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>`);
-        }
-        out.push('</g>');
-      }
     }
 
     return out.join('');
