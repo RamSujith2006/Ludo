@@ -673,6 +673,7 @@
     S.B = B;
     S.rotDeg = B.rotDeg;
     const svg = $('#board');
+    svg.setAttribute('viewBox', B.viewBox || '-500 -500 1000 1000');
     const rotG = svgEl('g', { id: 'board-rot', transform: 'rotate(' + B.rotDeg + ')' });
     rotG.innerHTML = LB.staticSvg(B, st.players);
     const layer = svgEl('g', { id: 'tokens' });

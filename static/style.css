@@ -2388,7 +2388,8 @@ main {
   .home-visual-col { margin-top: 4px; }
   .hero-board-wrapper { max-width: 240px; border-radius: 24px; }
 
-  .board-wrap { max-width: min(100%, 94vw); }
+  body[data-screen="game"] main { padding-left: 4px; padding-right: 4px; }
+  .board-wrap { max-width: 100%; border-radius: 14px; }
   .game { gap: 12px; }
   .side { gap: 10px; }
   .rule-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

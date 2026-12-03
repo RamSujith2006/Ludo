@@ -234,7 +234,7 @@
     return {
       n, seg, k, L, ringLen, laneLen, HOME, slots: activeSlots, cr, tr, spacing: CC, ring, lane, hub, yard,
       yardCenter, laneAngle, laneStep: CC, tokenXY,
-      colors, ink, names, boardType: 'classic'
+      colors, ink, names, boardType: 'classic', viewBox: '-460 -460 920 920'
     };
   }
 
@@ -468,7 +468,7 @@
       yardCenter, laneAngle, laneStep: H, tokenXY,
       boardType: 'hex', R_ARM_OUT, HUB_R, YARD_R, YARD_DIST, W, H, inner_r,
       armAngle, armColors, armInk, armNames, starColors, allYardCenter,
-      colors, ink, names
+      colors, ink, names, viewBox: '-424 -424 848 848'
     };
   }
 
@@ -696,7 +696,7 @@
       yardCenter, laneAngle, laneStep: H, tokenXY,
       boardType: 'oct', R_OCT, R_OCT_IN, HUB_R, W, H, inner_r,
       armAngle, armColors, armInk, armNames, allYardCenter, allYard,
-      colors, ink, names
+      colors, ink, names, viewBox: '-498 -498 996 996'
     };
   }
 
