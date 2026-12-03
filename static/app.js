@@ -651,21 +651,23 @@
     pips.forEach((p, i) => p.classList.toggle('on', on.has(i)));
   }
   function animateDie(final, done) {
-    clearInterval(S.dieTimer);
+    clearTimeout(S.dieTimer);
     S.dieBusy = true;
     die.classList.remove('rolling'); void die.offsetWidth; die.classList.add('rolling');
-    let n = 0;
-    S.dieTimer = setInterval(() => {
-      if (++n >= 6) {
-        clearInterval(S.dieTimer);
+    const delays = [55, 60, 65, 75, 85, 95, 110, 125];
+    let step = 0;
+    function tick() {
+      if (step >= delays.length) {
         setDie(final);
         die.classList.remove('rolling');
         S.dieBusy = false;
         done();
       } else {
         setDie(1 + Math.floor(Math.random() * 6));
+        S.dieTimer = setTimeout(tick, delays[step++]);
       }
-    }, 70);
+    }
+    tick();
   }
   setDie(6);
   const doRoll = () => { if (!die.disabled) sock.emit('roll'); };
