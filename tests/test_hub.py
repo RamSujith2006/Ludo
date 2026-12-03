@@ -287,6 +287,37 @@ class HubTest(unittest.TestCase):
         st2 = self.state("s0")
         self.assertEqual((st2["phase"], st2["match_no"]), ("playing", 2))
 
+    def test_local_pass_and_play_refresh_rejoin_continues_game(self):
+        self.hub.create("s0", {
+            "name": "Sujith", "pid": "pid-local002", "max_players": 4,
+            "local": True, "quick": True, "tokens": 1, "mode": "first",
+        })
+        code = self.state("s0")["code"]
+        # Advance until it is a non-zero seat's turn (e.g. Player 2), then simulate browser refresh
+        for _ in range(100):
+            st = self.state("s0")
+            g = st["game"]
+            if g["turn"] != 0 and g["phase"] == "roll":
+                break
+            if g["phase"] == "roll":
+                self.hub.roll("s0")
+            elif g["legal"]:
+                self.hub.move("s0", g["legal"][0])
+            self.advance(0.5)
+        turn_before = self.state("s0")["game"]["turn"]
+        self.assertNotEqual(turn_before, 0)
+
+        self.hub.disconnect("s0")
+        self.hub.rejoin("s1", {"code": code, "pid": "pid-local002"})
+        st_after = self.state("s1")
+        self.assertEqual(st_after["game"]["turn"], turn_before)
+        self.assertTrue(all(p["connected"] for p in st_after["players"]))
+
+        # Rolling on the new socket must advance the roll_id and allow continuing
+        roll_id_before = st_after["game"]["roll_id"]
+        self.hub.roll("s1")
+        self.assertGreater(self.state("s1")["game"]["roll_id"], roll_id_before)
+
 
 if __name__ == "__main__":
     unittest.main()    

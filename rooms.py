@@ -243,19 +243,21 @@ class Hub:
         self.t.emit("joined", {"code": room.code, "uid": p.uid}, sid=p.sid)
 
     def _attach(self, room: Room, p: Player, sid: str) -> None:
-        """(Re)connect an existing seat to a socket."""
+        """(Re)connect an existing seat (or all seats in local pass-and-play) to a socket."""
         if self.sessions.get(sid, (None, None)) != (room.code, p.uid):
             self._drop_session(sid)           # sid was sitting in another seat
-        if p.sid and p.sid != sid:
-            self.sessions.pop(p.sid, None)
-            self.t.leave(p.sid, room.code)
-        p.sid = sid
-        p.connected = True
-        p.away = False
-        p.left = False
-        p.missed = 0
-        if room.phase == "playing" and room.game is not None:
-            room.game.set_active(room.players.index(p), True)
+        targets = room.players if room.local else [p]
+        for q in targets:
+            if q.sid and q.sid != sid:
+                self.sessions.pop(q.sid, None)
+                self.t.leave(q.sid, room.code)
+            q.sid = sid
+            q.connected = True
+            q.away = False
+            q.left = False
+            q.missed = 0
+            if room.phase == "playing" and room.game is not None:
+                room.game.set_active(room.players.index(q), True)
         self.sessions[sid] = (room.code, p.uid)
         self.t.join(sid, room.code)
         self._joined(room, p)
