@@ -397,11 +397,6 @@
           <ul id="players" class="players"></ul>
         </div>
 
-        <details class="card log-details" id="log-details" open>
-          <summary class="log-summary"><h3>Game log</h3><span class="log-chev" aria-hidden="true">▾</span></summary>
-          <ul id="log" class="log" aria-live="off"></ul>
-        </details>
-
         <div id="ad-banner" class="ad-slot ad-banner" aria-label="Advertisement"></div>
         <button id="btn-leave-game" class="btn-leave-game">🚪 Leave match</button>
       </aside>
@@ -646,8 +641,8 @@
 (function () {
   var chain = [
     ["{{ url_for('static', filename='vendor/socket.io.min.js') }}", "https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"],
-    ["{{ url_for('static', filename='board.js') }}?v=15"],
-    ["{{ url_for('static', filename='app.js') }}?v=15"]
+    ["{{ url_for('static', filename='board.js') }}?v=16"],
+    ["{{ url_for('static', filename='app.js') }}?v=16"]
   ];
   function load(i) {
     if (i >= chain.length) return;

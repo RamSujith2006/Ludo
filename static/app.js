@@ -762,11 +762,13 @@
 
     // log
     const log = $('#log');
-    log.replaceChildren();
-    for (const e of g.log.slice().reverse().slice(0, 7)) {
-      const dot = h('i');
-      dot.style.background = playerCol(e.seat);
-      log.append(h('li', {}, dot, h('span', { text: e.text })));
+    if (log) {
+      log.replaceChildren();
+      for (const e of g.log.slice().reverse().slice(0, 7)) {
+        const dot = h('i');
+        dot.style.background = playerCol(e.seat);
+        log.append(h('li', {}, dot, h('span', { text: e.text })));
+      }
     }
 
     // attention cue when it becomes your turn in a background tab
