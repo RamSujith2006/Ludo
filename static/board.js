@@ -15,11 +15,11 @@
   'use strict';
 
   const COLORS = ['#e5484d', '#3b82f6', '#22a559', '#f5b301', '#8e4ec6',
-                  '#f76b15', '#06b6d4', '#ec4899', '#8b5e3c', '#475569'];
+    '#f76b15', '#06b6d4', '#ec4899', '#8b5e3c', '#475569'];
   const INK = ['#ffffff', '#ffffff', '#ffffff', '#2b2100', '#ffffff',
-               '#ffffff', '#00323d', '#ffffff', '#ffffff', '#ffffff'];
+    '#ffffff', '#00323d', '#ffffff', '#ffffff', '#ffffff'];
   const NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple',
-                 'Orange', 'Cyan', 'Pink', 'Brown', 'Slate'];
+    'Orange', 'Cyan', 'Pink', 'Brown', 'Slate'];
 
   const R = 322;            // ring radius (circular)
   const HUB = 72;           // centre hub radius
@@ -44,7 +44,7 @@
     return s.length > max ? s.slice(0, max - 1) + '\u2026' : s;
   }
   function escapeXml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
   // ========================= CIRCULAR LAYOUT (2-3, 7-10 players) =========================
@@ -71,12 +71,14 @@
     }
     function tokenXY(seat, p, t) {
       if (p < 0) return yard[seat][t];
-      if (p < L)  return ring[(seat * seg + p) % L];
+      if (p < L) return ring[(seat * seg + p) % L];
       if (p < HOME) return lane[seat][p - L];
       return hub[seat][t];
     }
-    return { n, seg, k, L, HOME, cr, tr, spacing, ring, lane, hub, yard,
-             yardCenter, laneAngle, laneStep, tokenXY, boardType: 'circular' };
+    return {
+      n, seg, k, L, HOME, cr, tr, spacing, ring, lane, hub, yard,
+      yardCenter, laneAngle, laneStep, tokenXY, boardType: 'circular'
+    };
   }
 
   function staticSvgCircular(B, players) {
@@ -151,32 +153,32 @@
 
   // 52 ring cells clockwise on 15x15 grid
   const RG = [
-    [6,1],[6,2],[6,3],[6,4],[6,5],
-    [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
-    [0,7],
-    [0,8],[1,8],[2,8],[3,8],[4,8],[5,8],
-    [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
-    [7,14],
-    [8,14],[8,13],[8,12],[8,11],[8,10],[8,9],
-    [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
-    [14,7],
-    [14,6],[13,6],[12,6],[11,6],[10,6],[9,6],
-    [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
-    [7,0],
-    [6,0]
+    [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
+    [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
+    [0, 7],
+    [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
+    [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],
+    [7, 14],
+    [8, 14], [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
+    [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
+    [14, 7],
+    [14, 6], [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
+    [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],
+    [7, 0],
+    [6, 0]
   ];
 
   // 5 home-lane cells per seat on the classic 15x15 grid, moving toward centre
   const LG = [
-    [[7,1],[7,2],[7,3],[7,4],[7,5]],
-    [[1,7],[2,7],[3,7],[4,7],[5,7]],
-    [[7,13],[7,12],[7,11],[7,10],[7,9]],
-    [[13,7],[12,7],[11,7],[10,7],[9,7]]
+    [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]],
+    [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]],
+    [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]],
+    [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]]
   ];
 
   // cells inside the 3x3 centre hub adjacent to each lane (covered by hub triangles)
   const CENTER_ADJ = [
-    [7,6], [6,7], [7,8], [8,7]
+    [7, 6], [6, 7], [7, 8], [8, 7]
   ];
 
   function classicYardSlots(k) {
@@ -195,8 +197,8 @@
   }
 
   const CLASSIC_COLORS = ['#16a34a', '#facc15', '#2563eb', '#ef4444'];
-  const CLASSIC_INK    = ['#ffffff', '#2b2100', '#ffffff', '#ffffff'];
-  const CLASSIC_NAMES  = ['Green', 'Yellow', 'Blue', 'Red'];
+  const CLASSIC_INK = ['#ffffff', '#2b2100', '#ffffff', '#ffffff'];
+  const CLASSIC_NAMES = ['Green', 'Yellow', 'Blue', 'Red'];
 
   function layoutClassic(n, seg, k, slots) {
     const activeSlots = Array.isArray(slots) && slots.length === n ? slots : classicSlots(n);
@@ -205,7 +207,7 @@
     const ring = RG.map(([r, c]) => cxy(r, c));
     const lane = [], hub = [], yard = [], yardCenter = [], laneAngle = [];
     const colors = [], ink = [], names = [];
-    const ycGrid = [[2.5,2.5],[2.5,11.5],[11.5,11.5],[11.5,2.5]];
+    const ycGrid = [[2.5, 2.5], [2.5, 11.5], [11.5, 11.5], [11.5, 2.5]];
 
     for (let s = 0; s < n; s++) {
       const slot = activeSlots[s];
@@ -229,9 +231,11 @@
       if (p < HOME) return lane[seat][p - ringLen];
       return hub[seat][t];
     }
-    return { n, seg, k, L, ringLen, laneLen, HOME, slots: activeSlots, cr, tr, spacing: CC, ring, lane, hub, yard,
-             yardCenter, laneAngle, laneStep: CC, tokenXY,
-             colors, ink, names, boardType: 'classic' };
+    return {
+      n, seg, k, L, ringLen, laneLen, HOME, slots: activeSlots, cr, tr, spacing: CC, ring, lane, hub, yard,
+      yardCenter, laneAngle, laneStep: CC, tokenXY,
+      colors, ink, names, boardType: 'classic'
+    };
   }
 
   function staticSvgClassic(B, players) {
@@ -246,18 +250,18 @@
     const yS = 6 * C;    // 360 (yard size)
 
     // board background
-    out.push(`<rect x="${f(-H-8)}" y="${f(-H-8)}" width="${f(2*H+16)}" height="${f(2*H+16)}" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>`);
+    out.push(`<rect x="${f(-H - 8)}" y="${f(-H - 8)}" width="${f(2 * H + 16)}" height="${f(2 * H + 16)}" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="5"/>`);
 
     // cross path background
-    out.push(`<rect x="${f(-aW/2)}" y="${f(-H)}" width="${f(aW)}" height="${f(aL)}" fill="#ffffff"/>`);
-    out.push(`<rect x="${f(aW/2)}" y="${f(-aW/2)}" width="${f(aL)}" height="${f(aW)}" fill="#ffffff"/>`);
-    out.push(`<rect x="${f(-aW/2)}" y="${f(aW/2)}" width="${f(aW)}" height="${f(aL)}" fill="#ffffff"/>`);
-    out.push(`<rect x="${f(-H)}" y="${f(-aW/2)}" width="${f(aL)}" height="${f(aW)}" fill="#ffffff"/>`);
-    out.push(`<rect x="${f(-aW/2)}" y="${f(-aW/2)}" width="${f(aW)}" height="${f(aW)}" fill="#ffffff"/>`);
+    out.push(`<rect x="${f(-aW / 2)}" y="${f(-H)}" width="${f(aW)}" height="${f(aL)}" fill="#ffffff"/>`);
+    out.push(`<rect x="${f(aW / 2)}" y="${f(-aW / 2)}" width="${f(aL)}" height="${f(aW)}" fill="#ffffff"/>`);
+    out.push(`<rect x="${f(-aW / 2)}" y="${f(aW / 2)}" width="${f(aW)}" height="${f(aL)}" fill="#ffffff"/>`);
+    out.push(`<rect x="${f(-H)}" y="${f(-aW / 2)}" width="${f(aL)}" height="${f(aW)}" fill="#ffffff"/>`);
+    out.push(`<rect x="${f(-aW / 2)}" y="${f(-aW / 2)}" width="${f(aW)}" height="${f(aW)}" fill="#ffffff"/>`);
 
     // yard areas (Green TL, Yellow TR, Blue BR, Red BL; unused corners dimmed)
-    const yardCorners = [[-H,-H],[aW/2,-H],[aW/2,aW/2],[-H,aW/2]];
-    const ycGrid = [[2.5,2.5],[2.5,11.5],[11.5,11.5],[11.5,2.5]];
+    const yardCorners = [[-H, -H], [aW / 2, -H], [aW / 2, aW / 2], [-H, aW / 2]];
+    const ycGrid = [[2.5, 2.5], [2.5, 11.5], [11.5, 11.5], [11.5, 2.5]];
     const emptySlots = classicYardSlots(k);
     for (let corner = 0; corner < 4; corner++) {
       const seat = slots.indexOf(corner);
@@ -268,20 +272,20 @@
       if (seat >= 0) {
         out.push(`<g id="yard-${seat}" class="yard">`);
         out.push(`<rect class="yard-ring" x="${f(yx)}" y="${f(yy)}" width="${f(yS)}" height="${f(yS)}" fill="${col}" stroke="#1e293b" stroke-width="2.5"/>`);
-        out.push(`<rect x="${f(yx+ins)}" y="${f(yy+ins)}" width="${f(yS-2*ins)}" height="${f(yS-2*ins)}" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>`);
+        out.push(`<rect x="${f(yx + ins)}" y="${f(yy + ins)}" width="${f(yS - 2 * ins)}" height="${f(yS - 2 * ins)}" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>`);
         for (const q of B.yard[seat]) {
-          out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(B.tr+6)}" fill="${col}" stroke="#1e293b" stroke-width="2"/>`);
+          out.push(`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(B.tr + 6)}" fill="${col}" stroke="#1e293b" stroke-width="2"/>`);
         }
         const nm = players && players[seat] ? players[seat].name : CLASSIC_NAMES[corner];
-        out.push(`<rect x="${f(yc.x-62)}" y="${f(yy+yS-26)}" width="124" height="22" rx="11" fill="#0f172a" fill-opacity="0.82"/>`);
-        out.push(`<text class="yard-name" x="${f(yc.x)}" y="${f(yy+yS-15)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 14))}</text>`);
+        out.push(`<rect x="${f(yc.x - 62)}" y="${f(yy + yS - 26)}" width="124" height="22" rx="11" fill="#0f172a" fill-opacity="0.82"/>`);
+        out.push(`<text class="yard-name" x="${f(yc.x)}" y="${f(yy + yS - 15)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#ffffff">${escapeXml(shorten(nm, 14))}</text>`);
         out.push('</g>');
       } else {
         out.push('<g class="yard yard-empty" opacity="0.42">');
         out.push(`<rect x="${f(yx)}" y="${f(yy)}" width="${f(yS)}" height="${f(yS)}" fill="${col}" stroke="#1e293b" stroke-width="2.5"/>`);
-        out.push(`<rect x="${f(yx+ins)}" y="${f(yy+ins)}" width="${f(yS-2*ins)}" height="${f(yS-2*ins)}" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>`);
+        out.push(`<rect x="${f(yx + ins)}" y="${f(yy + ins)}" width="${f(yS - 2 * ins)}" height="${f(yS - 2 * ins)}" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>`);
         for (const [dx, dy] of emptySlots) {
-          out.push(`<circle cx="${f(yc.x+dx)}" cy="${f(yc.y+dy)}" r="${f(B.tr+6)}" fill="${col}" stroke="#1e293b" stroke-width="2"/>`);
+          out.push(`<circle cx="${f(yc.x + dx)}" cy="${f(yc.y + dy)}" r="${f(B.tr + 6)}" fill="${col}" stroke="#1e293b" stroke-width="2"/>`);
         }
         out.push('</g>');
       }
@@ -291,7 +295,7 @@
     for (let corner = 0; corner < 4; corner++) {
       for (let j = 0; j < laneLen; j++) {
         const p = cxy(LG[corner][j][0], LG[corner][j][1]);
-        out.push(`<rect x="${f(p.x-C/2)}" y="${f(p.y-C/2)}" width="${C}" height="${C}" fill="${CLASSIC_COLORS[corner]}" stroke="#1e293b" stroke-width="1.6"/>`);
+        out.push(`<rect x="${f(p.x - C / 2)}" y="${f(p.y - C / 2)}" width="${C}" height="${C}" fill="${CLASSIC_COLORS[corner]}" stroke="#1e293b" stroke-width="1.6"/>`);
       }
     }
 
@@ -302,18 +306,18 @@
       const isSafe = safeOff.includes(c % seg);
       const isStart = owner >= 0;
       const fill = isStart ? CLASSIC_COLORS[owner] : '#ffffff';
-      out.push(`<rect x="${f(p.x-C/2)}" y="${f(p.y-C/2)}" width="${C}" height="${C}" fill="${fill}" stroke="#1e293b" stroke-width="1.6"/>`);
+      out.push(`<rect x="${f(p.x - C / 2)}" y="${f(p.y - C / 2)}" width="${C}" height="${C}" fill="${fill}" stroke="#1e293b" stroke-width="1.6"/>`);
       if (isSafe && !isStart) {
-        out.push(`<text x="${f(p.x)}" y="${f(p.y+1)}" text-anchor="middle" dominant-baseline="central" font-size="24" fill="#1e293b" pointer-events="none">&#9734;</text>`);
+        out.push(`<text x="${f(p.x)}" y="${f(p.y + 1)}" text-anchor="middle" dominant-baseline="central" font-size="24" fill="#1e293b" pointer-events="none">&#9734;</text>`);
       }
     }
 
     // outer tip inward arrows ([7,0] right, [0,7] down, [7,14] left, [14,7] up)
     const tipArrows = [
-      { r: 7, c: 0,  dx: 1,  dy: 0 },
-      { r: 0, c: 7,  dx: 0,  dy: 1 },
+      { r: 7, c: 0, dx: 1, dy: 0 },
+      { r: 0, c: 7, dx: 0, dy: 1 },
       { r: 7, c: 14, dx: -1, dy: 0 },
-      { r: 14, c: 7, dx: 0,  dy: -1 }
+      { r: 14, c: 7, dx: 0, dy: -1 }
     ];
     for (let corner = 0; corner < 4; corner++) {
       const a = tipArrows[corner];
@@ -326,16 +330,16 @@
 
     // grid lines for any remaining empty cross cells
     const drawn = new Set();
-    RG.forEach(([r,c]) => drawn.add(r+','+c));
-    for (let s = 0; s < 4; s++) { LG[s].forEach(([r,c]) => drawn.add(r+','+c)); }
-    CENTER_ADJ.forEach(([r,c]) => drawn.add(r+','+c));
+    RG.forEach(([r, c]) => drawn.add(r + ',' + c));
+    for (let s = 0; s < 4; s++) { LG[s].forEach(([r, c]) => drawn.add(r + ',' + c)); }
+    CENTER_ADJ.forEach(([r, c]) => drawn.add(r + ',' + c));
     for (let r = 0; r < 15; r++) {
       for (let c = 0; c < 15; c++) {
         const inCross = (r >= 6 && r <= 8) || (c >= 6 && c <= 8);
         const inYard = (r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c < 6) || (r > 8 && c > 8);
-        if (inCross && !inYard && !drawn.has(r+','+c)) {
+        if (inCross && !inYard && !drawn.has(r + ',' + c)) {
           const p = cxy(r, c);
-          out.push(`<rect x="${f(p.x-C/2)}" y="${f(p.y-C/2)}" width="${C}" height="${C}" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>`);
+          out.push(`<rect x="${f(p.x - C / 2)}" y="${f(p.y - C / 2)}" width="${C}" height="${C}" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>`);
         }
       }
     }
@@ -396,8 +400,8 @@
     // Purple (12), Green (2), Red (4), Blue (6), Indigo (8), Lime (10)
     const armAngle = Array.from({ length: 6 }, (_, a) => (a * Math.PI) / 3 - Math.PI / 2);
     const armColors = ['#a8209d', '#16a34a', '#ef4444', '#2563eb', '#5b3cc4', '#84a814'];
-    const armInk    = ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff'];
-    const armNames  = ['Purple', 'Green', 'Red', 'Blue', 'Indigo', 'Lime'];
+    const armInk = ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff'];
+    const armNames = ['Purple', 'Green', 'Red', 'Blue', 'Indigo', 'Lime'];
     const starColors = ['#84a814', '#a8209d', '#16a34a', '#ef4444', '#2563eb', '#5b3cc4'];
 
     const cellXY = (theta, row, col) => {
@@ -416,7 +420,7 @@
       const t0 = armAngle[a], t1 = armAngle[(a + 1) % 6];
       for (const row of [2, 3, 4, 5, 6]) ring.push(cellXY(t0, row, 1));
       for (const row of [6, 5, 4, 3, 2]) ring.push(cellXY(t1, row, -1));
-      for (const col of [-1, 0, 1])      ring.push(cellXY(t1, 1, col));
+      for (const col of [-1, 0, 1]) ring.push(cellXY(t1, 1, col));
     }
 
     const allYardCenter = [];
@@ -449,9 +453,9 @@
     }
 
     function tokenXY(seat, p, t) {
-      if (p < 0)       return yard[seat][t];
+      if (p < 0) return yard[seat][t];
       if (p < ringLen) return ring[(activeSlots[seat] * seg + p) % L];
-      if (p < HOME)    return lane[seat][p - ringLen];
+      if (p < HOME) return lane[seat][p - ringLen];
       return hub[seat][t];
     }
 
@@ -621,8 +625,8 @@
     // Red (12), Orange (1:30), Yellow (3), Purple (4:30), Pink (6), Cyan (7:30), Blue (9), Green (10:30)
     const armAngle = Array.from({ length: 8 }, (_, a) => (a * Math.PI) / 4 - Math.PI / 2);
     const armColors = ['#e5484d', '#f97316', '#f5b301', '#9333ea', '#ec4899', '#06b6d4', '#2563eb', '#16a34a'];
-    const armInk    = ['#ffffff', '#ffffff', '#2b2100', '#ffffff', '#ffffff', '#00323d', '#ffffff', '#ffffff'];
-    const armNames  = ['Red', 'Orange', 'Yellow', 'Purple', 'Pink', 'Cyan', 'Blue', 'Green'];
+    const armInk = ['#ffffff', '#ffffff', '#2b2100', '#ffffff', '#ffffff', '#00323d', '#ffffff', '#ffffff'];
+    const armNames = ['Red', 'Orange', 'Yellow', 'Purple', 'Pink', 'Cyan', 'Blue', 'Green'];
 
     const cellXY = (theta, row, col) => {
       const dx = Math.cos(theta), dy = Math.sin(theta);
@@ -640,7 +644,7 @@
       const t0 = armAngle[a], t1 = armAngle[(a + 1) % 8];
       for (const row of [2, 3, 4, 5, 6]) ring.push(cellXY(t0, row, 1));
       for (const row of [6, 5, 4, 3, 2]) ring.push(cellXY(t1, row, -1));
-      for (const col of [-1, 0, 1])      ring.push(cellXY(t1, 1, col));
+      for (const col of [-1, 0, 1]) ring.push(cellXY(t1, 1, col));
     }
 
     const allYardCenter = [];
@@ -679,9 +683,9 @@
     }
 
     function tokenXY(seat, p, t) {
-      if (p < 0)       return yard[seat][t];
+      if (p < 0) return yard[seat][t];
       if (p < ringLen) return ring[(activeSlots[seat] * seg + p) % L];
-      if (p < HOME)    return lane[seat][p - ringLen];
+      if (p < HOME) return lane[seat][p - ringLen];
       return hub[seat][t];
     }
 
@@ -817,8 +821,8 @@
   /** Markup for everything on the board that never moves. */
   function staticSvg(B, players) {
     if (B.boardType === 'classic') return staticSvgClassic(B, players);
-    if (B.boardType === 'hex')     return staticSvgHex(B, players);
-    if (B.boardType === 'oct')     return staticSvgOct(B, players);
+    if (B.boardType === 'hex') return staticSvgHex(B, players);
+    if (B.boardType === 'oct') return staticSvgOct(B, players);
     return staticSvgCircular(B, players);
   }
 
@@ -841,6 +845,8 @@
     return { offsets, scale: 0.5 };
   }
 
-  return { COLORS, INK, NAMES, R, HUB, YARD_R, YARD_DIST, LANE,
-           layout, stackLayout, staticSvg, shorten };
+  return {
+    COLORS, INK, NAMES, R, HUB, YARD_R, YARD_DIST, LANE,
+    layout, stackLayout, staticSvg, shorten
+  };
 });
