@@ -127,6 +127,8 @@
       <span class="pill-caret" aria-hidden="true">▾</span>
     </button>
 
+    <button class="topbar-icon-btn" id="btn-sound" title="Sound on/off" aria-label="Toggle Sound">🔊</button>
+
     <button class="topbar-icon-btn" id="btn-fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -647,8 +649,8 @@
 (function () {
   var chain = [
     ["{{ url_for('static', filename='vendor/socket.io.min.js') }}", "https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"],
-    ["{{ url_for('static', filename='board.js') }}?v=18"],
-    ["{{ url_for('static', filename='app.js') }}?v=18"]
+    ["{{ url_for('static', filename='board.js') }}?v=19"],
+    ["{{ url_for('static', filename='app.js') }}?v=19"]
   ];
   function load(i) {
     if (i >= chain.length) return;

@@ -48,6 +48,61 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { t.className = 'toast'; }, 3200);
   }
+
+  // ----------------------------------------------------------- Web Audio SFX
+  const SFX = (() => {
+    let ctx = null;
+    let muted = store('muted') === '1';
+    const ac = () => {
+      if (muted) return null;
+      if (!ctx) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) ctx = new C();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    };
+    function tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+      const c = ac();
+      if (!c) return;
+      const t = c.currentTime + delay;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    return {
+      isMuted: () => muted,
+      toggle: () => {
+        muted = !muted;
+        store('muted', muted ? '1' : '0');
+        if (!muted) tone(520, 0.08, 'triangle', 0.12);
+        return muted;
+      },
+      roll: () => {
+        [0, 0.07, 0.15, 0.24, 0.34, 0.45].forEach((d, i) => {
+          tone(220 + (i % 3) * 65 + Math.random() * 40, 0.045, 'triangle', 0.09, d);
+        });
+      },
+      step: () => tone(440, 0.055, 'sine', 0.1),
+      enter: () => { tone(392, 0.09, 'triangle', 0.13, 0); tone(587, 0.14, 'triangle', 0.14, 0.07); },
+      capture: () => { tone(320, 0.12, 'sawtooth', 0.12, 0); tone(180, 0.2, 'sawtooth', 0.14, 0.08); },
+      home: () => { tone(523, 0.1, 'triangle', 0.14, 0); tone(659, 0.1, 'triangle', 0.14, 0.09); tone(784, 0.18, 'triangle', 0.15, 0.18); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.15, i * 0.1)); },
+    };
+  })();
+  const soundBtn = $('#btn-sound');
+  if (soundBtn) {
+    soundBtn.textContent = SFX.isMuted() ? '🔇' : '🔊';
+    soundBtn.addEventListener('click', () => {
+      soundBtn.textContent = SFX.toggle() ? '🔇' : '🔊';
+    });
+  }
   const playerCol = (seat) => (S.B && S.B.colors && S.B.colors[seat]) ? S.B.colors[seat] : LB.COLORS[seat];
   const playerInk = (seat) => (S.B && S.B.ink && S.B.ink[seat]) ? S.B.ink[seat] : LB.INK[seat];
   const swatch = (seat, label) => {
@@ -635,18 +690,28 @@
   function stepTokens() {
     if (!S.B) return;
     let changed = false;
+    let stepped = false, hit = false, entered = false, homed = false;
     for (const e of S.tok.values()) {
       if (e.shown === e.target) continue;
       changed = true;
       if (e.shown >= 0 && e.target > e.shown && e.target - e.shown <= 8) {
         e.shown += 1;
+        stepped = true;
+        if (S.B && e.shown === S.B.HOME) homed = true;
       } else {
         if (e.target === -1 && e.shown >= 0) {
           e.el.classList.remove('hit'); void e.el.getBoundingClientRect(); e.el.classList.add('hit');
+          hit = true;
+        } else if (e.shown === -1 && e.target >= 0) {
+          entered = true;
         }
         e.shown = e.target;
       }
     }
+    if (hit) SFX.capture();
+    else if (homed) SFX.home();
+    else if (entered) SFX.enter();
+    else if (stepped) SFX.step();
     if (changed) renderTokens();
   }
   setInterval(stepTokens, 130);
@@ -662,6 +727,7 @@
   function animateDie(final, done) {
     clearTimeout(S.dieTimer);
     S.dieBusy = true;
+    SFX.roll();
     die.classList.remove('rolling'); void die.offsetWidth; die.classList.add('rolling');
     const delays = [55, 60, 65, 75, 85, 95, 110, 125];
     let step = 0;
@@ -851,6 +917,9 @@
     $('#ov-start').hidden = st.phase !== 'starting';
     if (st.phase === 'starting') renderStartOverlay(st);
 
+    if (st.phase === 'finished' && S.recordedMatch !== st.match_no) {
+      SFX.win();
+    }
     // Record stats to Firebase immediately when match finishes (once per match_no)
     if (st.phase === 'finished' && S.recordedMatch !== st.match_no && S.me >= 0 && LA.ready && LA.recordMatch) {
       S.recordedMatch = st.match_no;
