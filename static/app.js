@@ -667,8 +667,8 @@
       }
     }, 70);
   }
-  const doRoll = () => { if (!$('#btn-roll').disabled) sock.emit('roll'); };
-  $('#btn-roll').addEventListener('click', doRoll);
+  setDie(6);
+  const doRoll = () => { if (!die.disabled) sock.emit('roll'); };
   die.addEventListener('click', doRoll);
   document.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(document.activeElement.tagName)) return;
@@ -714,8 +714,7 @@
       S.turnEnd = performance.now() + st.turn_left * 1000;
     } else timer.hidden = true;
 
-    // dice + buttons
-    $('#btn-roll').disabled = !myRoll;
+    // dice
     die.disabled = !myRoll;
 
     // choices

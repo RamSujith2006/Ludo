@@ -536,10 +536,6 @@
       return `${f(52 * Math.cos(a))},${f(52 * Math.sin(a))}`;
     }).join(' ');
     out.push(`<polygon points="${midHexPts}" fill="#3b0764" stroke="#1e293b" stroke-width="2.5"/>`);
-    out.push('<rect x="-24" y="-24" width="48" height="48" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>');
-    for (const [px, py] of [[-12, -10], [0, -10], [12, -10], [-12, 10], [0, 10], [12, 10]]) {
-      out.push(`<circle cx="${px}" cy="${py}" r="4.2" fill="#1e293b"/>`);
-    }
 
     // 3. Six arms (6 rows x 3 columns each; row 1 = outer tip, row 6 = hub edge)
     for (let a = 0; a < 6; a++) {

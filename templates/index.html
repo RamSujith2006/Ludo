@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=9">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=15">
 {% if ads.client %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
 
 <!-- Firebase SDK (compat build so we can use firebase.auth() / firebase.firestore()) -->
@@ -374,7 +374,14 @@
   <section id="screen-game" class="screen" aria-label="Game">
     <div class="game">
       <div class="board-col">
-        <div class="board-wrap"><svg id="board" viewBox="-500 -500 1000 1000" role="img" aria-label="Ludo board"></svg></div>
+        <div class="board-wrap">
+          <svg id="board" viewBox="-500 -500 1000 1000" role="img" aria-label="Ludo board"></svg>
+          <div class="board-die-slot">
+            <button id="die" class="die board-center-die" aria-label="Roll the dice" disabled>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </button>
+          </div>
+        </div>
       </div>
       <aside class="side">
         <div id="turn-banner" class="turn-banner" aria-live="polite">
@@ -383,15 +390,7 @@
           <div id="turn-timer" class="turn-timer" hidden></div>
         </div>
 
-        <div class="card dice-card">
-          <button id="die" class="die" aria-label="Roll the dice" disabled>
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </button>
-          <div class="dice-controls">
-            <button id="btn-roll" class="btn primary big" disabled>Roll dice</button>
-            <div id="choices" class="choices" hidden></div>
-          </div>
-        </div>
+        <div id="choices" class="choices" hidden></div>
 
         <div class="card game-players-card">
           <h3>Players</h3>
@@ -647,8 +646,8 @@
 (function () {
   var chain = [
     ["{{ url_for('static', filename='vendor/socket.io.min.js') }}", "https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"],
-    ["{{ url_for('static', filename='board.js') }}?v=14"],
-    ["{{ url_for('static', filename='app.js') }}?v=14"]
+    ["{{ url_for('static', filename='board.js') }}?v=15"],
+    ["{{ url_for('static', filename='app.js') }}?v=15"]
   ];
   function load(i) {
     if (i >= chain.length) return;
