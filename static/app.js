@@ -59,7 +59,7 @@
       step: '/static/sounds/step.mp3',
       home: '/static/sounds/home.mpeg',
       capture: '/static/sounds/capture.mpeg',
-      nomove: '/static/sounds/nomove.mpeg',
+      nomove: '/static/sounds/nomove.mp3',
       enter: '/static/sounds/enter.mpeg',
     };
     const clips = {};
