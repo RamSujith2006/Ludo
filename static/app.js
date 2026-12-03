@@ -49,10 +49,25 @@
     toastTimer = setTimeout(() => { t.className = 'toast'; }, 3200);
   }
 
-  // ----------------------------------------------------------- Web Audio SFX
+  // ----------------------------------------------------------- Sound Effects
   const SFX = (() => {
     let ctx = null;
     let muted = store('muted') === '1';
+    const FILES = {
+      roll: '/static/sounds/roll.mpeg',
+      win: '/static/sounds/win.mpeg',
+      step: '/static/sounds/step.mp3',
+      home: '/static/sounds/home.mpeg',
+      capture: '/static/sounds/capture.mpeg',
+      nomove: '/static/sounds/nomove.mpeg',
+      enter: '/static/sounds/enter.mpeg',
+    };
+    const clips = {};
+    Object.keys(FILES).forEach((k) => {
+      const a = new Audio(FILES[k]);
+      a.preload = 'auto';
+      clips[k] = a;
+    });
     const ac = () => {
       if (muted) return null;
       if (!ctx) {
@@ -76,6 +91,19 @@
       o.connect(g); g.connect(c.destination);
       o.start(t); o.stop(t + dur + 0.02);
     }
+    function play(key, fallback, overlap = false) {
+      if (muted) return;
+      const base = clips[key];
+      if (!base) { if (fallback) fallback(); return; }
+      try {
+        const a = overlap ? base.cloneNode(true) : base;
+        a.currentTime = 0;
+        const p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(() => { if (fallback) fallback(); });
+      } catch (_) {
+        if (fallback) fallback();
+      }
+    }
     return {
       isMuted: () => muted,
       toggle: () => {
@@ -84,16 +112,15 @@
         if (!muted) tone(520, 0.08, 'triangle', 0.12);
         return muted;
       },
-      roll: () => {
-        [0, 0.07, 0.15, 0.24, 0.34, 0.45].forEach((d, i) => {
-          tone(220 + (i % 3) * 65 + Math.random() * 40, 0.045, 'triangle', 0.09, d);
-        });
-      },
-      step: () => tone(440, 0.055, 'sine', 0.1),
-      enter: () => { tone(392, 0.09, 'triangle', 0.13, 0); tone(587, 0.14, 'triangle', 0.14, 0.07); },
-      capture: () => { tone(320, 0.12, 'sawtooth', 0.12, 0); tone(180, 0.2, 'sawtooth', 0.14, 0.08); },
-      home: () => { tone(523, 0.1, 'triangle', 0.14, 0); tone(659, 0.1, 'triangle', 0.14, 0.09); tone(784, 0.18, 'triangle', 0.15, 0.18); },
-      win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.15, i * 0.1)); },
+      roll: () => play('roll', () => [0, 0.07, 0.15, 0.24, 0.34, 0.45].forEach((d, i) => {
+        tone(220 + (i % 3) * 65 + Math.random() * 40, 0.045, 'triangle', 0.09, d);
+      })),
+      step: () => play('step', () => tone(440, 0.055, 'sine', 0.1), true),
+      enter: () => play('enter', () => { tone(392, 0.09, 'triangle', 0.13, 0); tone(587, 0.14, 'triangle', 0.14, 0.07); }),
+      capture: () => play('capture', () => { tone(320, 0.12, 'sawtooth', 0.12, 0); tone(180, 0.2, 'sawtooth', 0.14, 0.08); }),
+      home: () => play('home', () => { tone(523, 0.1, 'triangle', 0.14, 0); tone(659, 0.1, 'triangle', 0.14, 0.09); tone(784, 0.18, 'triangle', 0.15, 0.18); }),
+      nomove: () => play('nomove', () => tone(240, 0.14, 'triangle', 0.1)),
+      win: () => play('win', () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.15, i * 0.1))),
     };
   })();
   const soundBtn = $('#btn-sound');
@@ -963,7 +990,11 @@
     if (S.rollSeen !== g.roll_id) {
       const first = S.rollSeen === null;
       S.rollSeen = g.roll_id;
-      if (!first && g.dice) animateDie(g.dice, () => updatePanels(S.st));
+      const noMoves = g.phase === 'move' && !g.moves.length;
+      if (!first && g.dice) animateDie(g.dice, () => {
+        updatePanels(S.st);
+        if (noMoves) SFX.nomove();
+      });
       else if (g.dice) setDie(g.dice);
     }
     updatePanels(st);
