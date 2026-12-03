@@ -94,6 +94,7 @@ class Room:
     pace_until: float = 0.0
     last_active: float = 0.0
     result: Optional[list] = None
+    local: bool = False
 
 
 # ---------------------------------------------------------------- helpers
@@ -211,14 +212,14 @@ class Hub:
             players.append(d)
         state = {
             "code": room.code, "phase": room.phase, "cfg": dict(room.cfg),
-            "host": room.host_uid, "match_no": room.match_no,
+            "host": room.host_uid, "match_no": room.match_no, "local": room.local,
             "players": players, "game": None, "result": room.result,
             "starts_in": max(0.0, room.starts_at - now) if room.phase == "starting" else 0,
             "turn_left": None,
         }
         if in_match:
             state["game"] = g.snapshot()
-            if room.phase == "playing" and not g.over:
+            if room.phase == "playing" and not g.over and not room.local:
                 p = room.players[g.turn]
                 if not self._is_auto(p):
                     left = self._limit(p) - (now - room.input_since)
@@ -274,11 +275,27 @@ class Hub:
             if len(self.rooms) >= self.s.max_rooms:
                 return self._err(sid, "The server is full right now. Try again soon.")
             self._drop_session(sid)
-            room = Room(code=self._new_code(), cfg=clean_cfg(data),
-                        last_active=self.clock())
+            is_local = bool(data.get("local"))
+            cfg = clean_cfg(data)
+            now = self.clock()
+            room = Room(code=self._new_code(), cfg=cfg, last_active=now, local=is_local)
             self.rooms[room.code] = room
-            p = self._add_human(room, sid, pid, clean_name(data.get("name"), "Host"))
+            p = self._add_human(room, sid, pid, clean_name(data.get("name"), "Player 1" if is_local else "Host"))
             room.host_uid = p.uid
+            if is_local:
+                for i in range(2, cfg["max_players"] + 1):
+                    room.players.append(Player(
+                        uid=secrets.token_hex(4), pid=pid, name=f"Player {i}",
+                        sid=sid, connected=True, last_seen=now))
+                n = len(room.players)
+                room.game = LudoGame(
+                    n, tokens=cfg["tokens"] or None, mode=cfg["mode"],
+                    quick=cfg["quick"], start=0,
+                    names=[q.name for q in room.players], rng=self.rng)
+                room.match_no = 1
+                room.phase = "playing"
+                room.input_since = now
+                room.pace_until = now
             self._joined(room, p)
             self._broadcast(room)
 
@@ -321,7 +338,9 @@ class Hub:
 
     def _leave(self, room: Room, p: Player) -> None:
         self._remove_from_room(room, p)
-        if room.phase == "lobby":
+        if room.phase == "lobby" or room.local:
+            if room.local:
+                return self._delete_room(room)
             room.players.remove(p)
         else:
             p.left = True
@@ -368,9 +387,11 @@ class Hub:
             self.sessions.pop(sid, None)
             if not room:
                 return
-            p.sid = None
-            p.connected = False
-            p.last_seen = self.clock()
+            for q in (room.players if room.local else [p]):
+                if q.sid == sid:
+                    q.sid = None
+                    q.connected = False
+                    q.last_seen = self.clock()
             self._broadcast(room)
 
     # -------------------------------------------------------- lobby control
@@ -465,6 +486,20 @@ class Hub:
                 else:
                     p.away = False
                     p.missed = 0
+            if room.local:
+                n = len(room.players)
+                now = self.clock()
+                room.game = LudoGame(
+                    n, tokens=room.cfg["tokens"] or None, mode=room.cfg["mode"],
+                    quick=room.cfg["quick"], start=0,
+                    names=[q.name for q in room.players], rng=self.rng)
+                room.match_no += 1
+                room.phase = "playing"
+                room.result = None
+                room.input_since = now
+                room.pace_until = now
+                self._broadcast(room)
+                return
             room.phase = "lobby"
             room.game = None
             room.result = None
@@ -483,9 +518,10 @@ class Hub:
             if not room or room.phase != "playing":
                 return
             g = room.game
-            if room.players[g.turn] is not p or g.phase != "roll":
+            cur = room.players[g.turn]
+            if (cur is not p and not (room.local and cur.sid == sid)) or g.phase != "roll":
                 return
-            p.away, p.missed = False, 0
+            cur.away, cur.missed = False, 0
             self._do_roll(room, self.clock())
 
     def move(self, sid: str, token) -> None:
@@ -494,12 +530,13 @@ class Hub:
             if not room or room.phase != "playing":
                 return
             g = room.game
-            if room.players[g.turn] is not p or g.phase != "move":
+            cur = room.players[g.turn]
+            if (cur is not p and not (room.local and cur.sid == sid)) or g.phase != "move":
                 return
             token = _int(token, -1)
             if token not in g.legal:
                 return
-            p.away, p.missed = False, 0
+            cur.away, cur.missed = False, 0
             self._do_move(room, token, self.clock())
 
     def _do_roll(self, room: Room, now: float) -> None:
@@ -591,7 +628,7 @@ class Hub:
             if auto:
                 if now >= room.pace_until:
                     self._do_roll(room, now)
-            elif waited >= self._limit(p):
+            elif not room.local and waited >= self._limit(p):
                 self._timeout(room, p)
                 if not g.over and not p.away:
                     self._do_roll(room, now)
@@ -608,7 +645,7 @@ class Hub:
                 self._do_move(room, forced, now)
             elif auto:
                 self._do_move(room, g.choose_token(), now)
-            elif waited >= self._limit(p):
+            elif not room.local and waited >= self._limit(p):
                 self._timeout(room, p)
                 if not g.over and not p.away:
                     self._do_move(room, g.choose_token(), now)

@@ -440,6 +440,15 @@
       tokens: parseInt($('#opt-tokens').value, 10), quick: $('#opt-quick').value === '1', mode: $('#opt-mode').value,
     });
   });
+  const localBtn = $('#btn-create-local');
+  if (localBtn) localBtn.addEventListener('click', () => {
+    const name = requireName();
+    if (!name) return;
+    sock.emit('create', {
+      name, pid: S.pid, max_players: S.count, local: true,
+      tokens: parseInt($('#opt-tokens').value, 10), quick: $('#opt-quick').value === '1', mode: $('#opt-mode').value,
+    });
+  });
   $('#btn-join').addEventListener('click', () => {
     const name = requireName();
     if (!name) return;
@@ -695,7 +704,7 @@
     let main = '', sub = '';
     if (st.phase === 'starting') { main = 'Get ready…'; }
     else if (st.phase === 'finished' || g.over) { main = 'Match over'; sub = 'Tap to see the results'; }
-    else if (g.phase === 'roll') { main = mine ? 'Your turn — roll the dice!' : cur.name + ' is rolling…'; }
+    else if (g.phase === 'roll') { main = st.local ? cur.name + "'s turn — roll the dice!" : (mine ? 'Your turn — roll the dice!' : cur.name + ' is rolling…'); }
     else if (S.dieBusy) { main = (mine ? 'You are' : cur.name + ' is') + ' rolling…'; }
     else if (!g.moves.length) { main = cur.name + ' rolled a ' + g.dice; sub = 'No move available'; }
     else if (mine) {
@@ -815,7 +824,7 @@
     if (!st || st.phase !== 'finished' || !st.result) return;
     const ov = $('#ov-result');
     const first = st.result[0];
-    const iWon = first.uid === S.uid;
+    const iWon = !st.local && first.uid === S.uid;
     $('#res-title').textContent = iWon ? 'You win!' : first.name + ' wins!';
     $('#res-sub').textContent = rulesText(st.cfg, st.game);
     const body = $('#res-body');
@@ -899,7 +908,7 @@
   function onState(st) {
     S.firstState = S.st === null;
     S.st = st;
-    S.me = st.players.findIndex((p) => p.uid === S.uid);
+    S.me = st.local && st.game ? st.game.turn : st.players.findIndex((p) => p.uid === S.uid);
     if (S.me < 0) { if (S.uid) resetToHome(); return; }
     if (st.phase === 'lobby') {
       $('#ov-start').hidden = true;

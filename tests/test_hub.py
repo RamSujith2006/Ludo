@@ -262,6 +262,31 @@ class HubTest(unittest.TestCase):
         self.assertEqual(st["phase"], "finished")
         self.assertEqual(st["result"][0]["name"], "A")
 
+    def test_local_pass_and_play_single_device(self):
+        self.hub.create("s0", {
+            "name": "Sujith", "pid": "pid-local001", "max_players": 4,
+            "local": True, "quick": True, "tokens": 1, "mode": "first",
+        })
+        st = self.state("s0")
+        self.assertTrue(st["local"])
+        self.assertEqual(st["phase"], "playing")
+        self.assertEqual(len(st["players"]), 4)
+        self.assertEqual([p["name"] for p in st["players"]], ["Sujith", "Player 2", "Player 3", "Player 4"])
+        for _ in range(5000):
+            st = self.state("s0")
+            if st["phase"] == "finished":
+                break
+            g = st["game"]
+            if g["phase"] == "roll":
+                self.hub.roll("s0")
+            elif g["legal"]:
+                self.hub.move("s0", g["legal"][0])
+            self.advance(0.5)
+        self.assertEqual(self.state("s0")["phase"], "finished")
+        self.hub.again("s0")
+        st2 = self.state("s0")
+        self.assertEqual((st2["phase"], st2["match_no"]), ("playing", 2))
+
 
 if __name__ == "__main__":
     unittest.main()    

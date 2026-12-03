@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=17">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=18">
 {% if ads.client %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
 
 <!-- Firebase SDK (compat build so we can use firebase.auth() / firebase.firestore()) -->
@@ -213,10 +213,16 @@
         </div>
 
         <!-- Create Button -->
-        <button id="btn-create" class="btn-create-glow" type="button">
-          <svg class="btn-plus-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
-          <span>Create room</span>
-        </button>
+        <div class="create-btns">
+          <button id="btn-create" class="btn-create-glow" type="button">
+            <svg class="btn-plus-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+            <span>Create room</span>
+          </button>
+          <button id="btn-create-local" class="btn-local-glow" type="button">
+            <span aria-hidden="true">📱</span>
+            <span>Play Local (Same Device)</span>
+          </button>
+        </div>
       </div>
 
       <!-- Middle Column: Join with code + How to play -->
@@ -641,8 +647,8 @@
 (function () {
   var chain = [
     ["{{ url_for('static', filename='vendor/socket.io.min.js') }}", "https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"],
-    ["{{ url_for('static', filename='board.js') }}?v=17"],
-    ["{{ url_for('static', filename='app.js') }}?v=17"]
+    ["{{ url_for('static', filename='board.js') }}?v=18"],
+    ["{{ url_for('static', filename='app.js') }}?v=18"]
   ];
   function load(i) {
     if (i >= chain.length) return;
