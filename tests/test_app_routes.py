@@ -27,7 +27,7 @@ def load_app(env):
 
 class Routes(unittest.TestCase):
     def test_pages_without_ad_network(self):
-        mod = load_app({})
+        mod = load_app({"ADSENSE_CLIENT": ""})
         c = mod.app.test_client()
         r = c.get("/")
         self.assertEqual(r.status_code, 200)
@@ -49,6 +49,9 @@ class Routes(unittest.TestCase):
         self.assertEqual(mod.ADS["slots"]["banner"], "")             # invalid slot id rejected
         self.assertIn("pub-1234567890123456, DIRECT", c.get("/ads.txt").get_data(as_text=True))
         self.assertEqual(load_app({"ADSENSE_CLIENT": "<script>"}).ADS["client"], "")
+        # Default production publisher ID serves /ads.txt automatically
+        default_mod = load_app({})
+        self.assertIn("pub-4729979364124233, DIRECT", default_mod.app.test_client().get("/ads.txt").get_data(as_text=True))
 
     def test_all_socket_events_registered(self):
         mod = load_app({})

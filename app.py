@@ -33,7 +33,7 @@ def _slot(name: str) -> str:
     return v if re.fullmatch(r"\d{6,20}", v) else ""
 
 
-_client = os.getenv("ADSENSE_CLIENT", "").strip()
+_client = os.getenv("ADSENSE_CLIENT", "ca-pub-4729979364124233").strip()
 ADS = {
     # Publisher id looks like ca-pub-1234567890123456
     "client": _client if re.fullmatch(r"ca-pub-\d{10,20}", _client) else "",
