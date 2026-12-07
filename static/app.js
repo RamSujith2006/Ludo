@@ -53,6 +53,7 @@
   const SFX = (() => {
     let ctx = null;
     let muted = store('muted') === '1';
+    let noMoveAlt = 0;
     const FILES = {
       roll: '/static/sounds/roll.mpeg',
       win: '/static/sounds/win.mpeg',
@@ -60,6 +61,7 @@
       home: '/static/sounds/home.mpeg',
       capture: '/static/sounds/capture.mpeg',
       nomove: '/static/sounds/nomove.mp3',
+      nomove2: '/static/sounds/nomove2.mpeg',
       enter: '/static/sounds/enter.mpeg',
     };
     const clips = {};
@@ -119,7 +121,7 @@
       enter: () => play('enter', () => { tone(392, 0.09, 'triangle', 0.13, 0); tone(587, 0.14, 'triangle', 0.14, 0.07); }),
       capture: () => play('capture', () => { tone(320, 0.12, 'sawtooth', 0.12, 0); tone(180, 0.2, 'sawtooth', 0.14, 0.08); }),
       home: () => play('home', () => { tone(523, 0.1, 'triangle', 0.14, 0); tone(659, 0.1, 'triangle', 0.14, 0.09); tone(784, 0.18, 'triangle', 0.15, 0.18); }),
-      nomove: () => play('nomove', () => tone(240, 0.14, 'triangle', 0.1)),
+      nomove: () => play((noMoveAlt++ % 2 === 0) ? 'nomove' : 'nomove2', () => tone(240, 0.14, 'triangle', 0.1)),
       win: () => play('win', () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.15, i * 0.1))),
     };
   })();
