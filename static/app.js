@@ -649,8 +649,8 @@
     const pinD = `M 0 ${f(tipY)} C ${f(-w * 0.55)} ${f(tipY - r * 0.45)} ${f(-w)} ${f(cy + r * 0.35)} ${f(-w)} ${f(cy)} A ${f(w)} ${f(w)} 0 1 1 ${f(w)} ${f(cy)} C ${f(w)} ${f(cy + r * 0.35)} ${f(w * 0.55)} ${f(tipY - r * 0.45)} 0 ${f(tipY)} Z`;
 
     const g = svgEl('g', { class: 'token' });
-    g.append(
-      svgEl('circle', { class: 'hit-area', r: r + 9, fill: 'transparent' }),
+    const inner = svgEl('g', { class: 'tok-inner' });
+    inner.append(
       svgEl('path', { class: 'body', d: pinD, fill: '#f8fafc', stroke: '#1e293b', 'stroke-width': 2.2 }),
       svgEl('circle', { cx: 0, cy: f(cy), r: f(r * 0.72), fill: playerCol(seat), stroke: '#1e293b', 'stroke-width': 1.8 }),
       svgEl('circle', { cx: f(-r * 0.22), cy: f(cy - r * 0.24), r: f(r * 0.22), fill: '#ffffff', 'fill-opacity': 0.32, 'pointer-events': 'none' }),
@@ -660,7 +660,11 @@
       'font-size': (r * 0.85).toFixed(1), fill: playerInk(seat),
     });
     label.textContent = String(t + 1);
-    g.append(label);
+    inner.append(label);
+    g.append(
+      svgEl('circle', { class: 'hit-area', r: r + 9, fill: 'transparent' }),
+      inner,
+    );
     g.addEventListener('click', () => {
       if (g.classList.contains('movable')) sock.emit('move', { token: t });
     });
@@ -726,7 +730,18 @@
     }
   }
 
-  // Walk tokens one cell at a time so moves read clearly.
+  function hopToken(el) {
+    const inner = el.querySelector('.tok-inner');
+    if (inner && inner.animate) {
+      inner.animate([
+        { transform: 'translateY(0px) scale(1)' },
+        { transform: 'translateY(-15px) scale(1.24)', offset: 0.45 },
+        { transform: 'translateY(0px) scale(1)' },
+      ], { duration: 185, easing: 'cubic-bezier(0.3, 0.9, 0.4, 1)' });
+    }
+  }
+
+  // Walk tokens one cell at a time with a hop per cell so moves read clearly.
   function stepTokens() {
     if (!S.B) return;
     let changed = false;
@@ -737,6 +752,7 @@
       if (e.shown >= 0 && e.target > e.shown && e.target - e.shown <= 8) {
         e.shown += 1;
         stepped = true;
+        hopToken(e.el);
         if (S.B && e.shown === S.B.HOME) homed = true;
       } else {
         if (e.target === -1 && e.shown >= 0) {
@@ -744,6 +760,7 @@
           hit = true;
         } else if (e.shown === -1 && e.target >= 0) {
           entered = true;
+          hopToken(e.el);
         }
         e.shown = e.target;
       }
@@ -755,7 +772,7 @@
     if (!changed) S.steppedMove = false;
     if (changed) renderTokens();
   }
-  setInterval(stepTokens, 130);
+  setInterval(stepTokens, 210);
 
   // ----------------------------------------------------------------- dice
   const FACE_ROT = {
