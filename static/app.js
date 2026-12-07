@@ -752,32 +752,85 @@
   setInterval(stepTokens, 130);
 
   // ----------------------------------------------------------------- dice
-  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const FACE_ROT = {
+    1: [0, 0],
+    2: [0, -90],
+    3: [-90, 0],
+    4: [90, 0],
+    5: [0, 90],
+    6: [0, 180],
+  };
   const die = $('#die');
+  const dieCube = die.querySelector('.die-cube');
+  const dieShadow = die.querySelector('.die-shadow');
+  let dieRot = [0, 180];
+
+  function syncDieRadius() {
+    const w = die.clientWidth || 56;
+    die.style.setProperty('--die-r', (w / 2).toFixed(1) + 'px');
+  }
+  syncDieRadius();
+  window.addEventListener('resize', syncDieRadius);
+
   function setDie(v) {
-    const pips = die.querySelectorAll('i');
-    const on = new Set(PIPS[v] || []);
-    pips.forEach((p, i) => p.classList.toggle('on', on.has(i)));
+    syncDieRadius();
+    const rot = FACE_ROT[v] || FACE_ROT[6];
+    dieRot = [rot[0], rot[1]];
+    if (dieCube) {
+      dieCube.style.transform = 'rotateX(' + rot[0] + 'deg) rotateY(' + rot[1] + 'deg)';
+    }
   }
   function animateDie(final, done) {
     clearTimeout(S.dieTimer);
+    if (S.dieAnim) { try { S.dieAnim.cancel(); } catch (_) {} S.dieAnim = null; }
+    if (S.shadowAnim) { try { S.shadowAnim.cancel(); } catch (_) {} S.shadowAnim = null; }
+    syncDieRadius();
     S.dieBusy = true;
     SFX.roll();
-    die.classList.remove('rolling'); void die.offsetWidth; die.classList.add('rolling');
-    const delays = [55, 60, 65, 75, 85, 95, 110, 125];
-    let step = 0;
-    function tick() {
-      if (step >= delays.length) {
-        setDie(final);
-        die.classList.remove('rolling');
-        S.dieBusy = false;
-        done();
-      } else {
-        setDie(1 + Math.floor(Math.random() * 6));
-        S.dieTimer = setTimeout(tick, delays[step++]);
+    die.classList.add('rolling');
+
+    const [sx, sy] = dieRot;
+    const [tx, ty] = FACE_ROT[final] || FACE_ROT[6];
+    const ex = tx + 360 * (2 + Math.floor(Math.random() * 2));
+    const ey = ty + 360 * (2 + Math.floor(Math.random() * 2));
+    const mx1 = sx + (ex - sx) * 0.35;
+    const my1 = sy + (ey - sy) * 0.35;
+    const mx2 = sx + (ex - sx) * 0.72;
+    const my2 = sy + (ey - sy) * 0.72;
+
+    const finish = () => {
+      S.dieAnim = null;
+      S.shadowAnim = null;
+      setDie(final);
+      die.classList.remove('rolling');
+      S.dieBusy = false;
+      done();
+    };
+
+    if (dieCube && dieCube.animate) {
+      const dur = 640;
+      const anim = dieCube.animate([
+        { transform: `translateY(0px) scale(1) rotateX(${sx}deg) rotateY(${sy}deg) rotateZ(0deg)` },
+        { transform: `translateY(-22px) scale(1.26) rotateX(${mx1}deg) rotateY(${my1}deg) rotateZ(-22deg)`, offset: 0.28 },
+        { transform: `translateY(2px) scale(0.96) rotateX(${mx2}deg) rotateY(${my2}deg) rotateZ(12deg)`, offset: 0.65 },
+        { transform: `translateY(-7px) scale(1.06) rotateX(${ex - 16}deg) rotateY(${ey + 12}deg) rotateZ(-5deg)`, offset: 0.84 },
+        { transform: `translateY(0px) scale(1) rotateX(${ex}deg) rotateY(${ey}deg) rotateZ(0deg)` },
+      ], { duration: dur, easing: 'cubic-bezier(0.22, 0.88, 0.32, 1)', fill: 'forwards' });
+      S.dieAnim = anim;
+      if (dieShadow && dieShadow.animate) {
+        S.shadowAnim = dieShadow.animate([
+          { transform: 'translateZ(calc(-1 * var(--die-r) - 2px)) scale(1)', opacity: 1 },
+          { transform: 'translateZ(calc(-1 * var(--die-r) - 2px)) scale(0.68)', opacity: 0.45, offset: 0.28 },
+          { transform: 'translateZ(calc(-1 * var(--die-r) - 2px)) scale(1.04)', opacity: 0.95, offset: 0.65 },
+          { transform: 'translateZ(calc(-1 * var(--die-r) - 2px)) scale(0.86)', opacity: 0.7, offset: 0.84 },
+          { transform: 'translateZ(calc(-1 * var(--die-r) - 2px)) scale(1)', opacity: 1 },
+        ], { duration: dur, easing: 'cubic-bezier(0.22, 0.88, 0.32, 1)' });
       }
+      anim.onfinish = finish;
+      S.dieTimer = setTimeout(() => { if (S.dieBusy) finish(); }, dur + 80);
+    } else {
+      S.dieTimer = setTimeout(finish, 480);
     }
-    tick();
   }
   setDie(6);
   const doRoll = () => { if (!die.disabled) sock.emit('roll'); };

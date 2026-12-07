@@ -2498,7 +2498,7 @@ html, body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  perspective: 320px;
+  perspective: 360px;
   z-index: 12;
   width: 12.5%;
   height: 12.5%;
@@ -2509,21 +2509,86 @@ html, body {
 }
 
 .board-center-die {
+  --die-r: 28px;
+  position: relative;
   width: 100% !important;
   height: 100% !important;
-  padding: 15% !important;
-  border-radius: 22% !important;
-  gap: 8% !important;
-  box-shadow: 0 4px 0 #b9bbd8, 0 8px 18px rgba(0, 0, 0, 0.55) !important;
+  padding: 0 !important;
+  border-radius: 20% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: block !important;
+  transform-style: preserve-3d;
 }
 
-.board-center-die i {
+.die-shadow {
+  position: absolute;
+  inset: 8% 6% -10%;
+  border-radius: 26%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0.18) 65%, transparent 100%);
+  filter: blur(4px);
+  transform: translateZ(calc(-1 * var(--die-r) - 2px));
+  pointer-events: none;
+}
+
+.die-cube {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.die-face {
+  position: absolute;
+  inset: 0;
+  padding: 15%;
+  border-radius: 20%;
+  background: linear-gradient(145deg, #ffffff 0%, #e7eaf6 100%);
+  border: 1.5px solid #cbd5e1;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), inset 0 -2px 4px rgba(15, 23, 42, 0.14);
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  gap: 9%;
+  place-items: center;
+  backface-visibility: hidden;
+}
+
+.die-face.f1 { transform: rotateY(0deg) translateZ(var(--die-r)); }
+.die-face.f2 { transform: rotateY(90deg) translateZ(var(--die-r)); }
+.die-face.f3 { transform: rotateX(90deg) translateZ(var(--die-r)); }
+.die-face.f4 { transform: rotateX(-90deg) translateZ(var(--die-r)); }
+.die-face.f5 { transform: rotateY(-90deg) translateZ(var(--die-r)); }
+.die-face.f6 { transform: rotateY(180deg) translateZ(var(--die-r)); }
+
+.die-face i {
   width: 100% !important;
   height: 100% !important;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.die-face i.on {
+  background: #1c2043;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55);
+}
+
+.die-face.f1 i.on {
+  background: #dc2626;
 }
 
 .board-center-die:not(:disabled) {
-  box-shadow: 0 4px 0 #c9a24a, 0 0 0 4px #ffd48a, 0 0 24px rgba(255, 212, 138, 0.85) !important;
+  box-shadow: none !important;
+}
+
+.board-center-die:not(:disabled) .die-face {
+  border-color: #facc15;
+  box-shadow: inset 0 0 0 2px #fde047, 0 0 14px rgba(250, 204, 21, 0.55);
+}
+
+.board-center-die.rolling {
+  animation: none !important;
 }
 
 .create-btns {
