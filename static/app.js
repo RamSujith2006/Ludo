@@ -55,6 +55,7 @@
     let muted = store('muted') === '1';
     let noMoveAlt = 0;
     let stepAlt = 0;
+    let captureAlt = 0;
     const FILES = {
       roll: '/static/sounds/roll.mpeg',
       win: '/static/sounds/win.mpeg',
@@ -62,6 +63,7 @@
       step2: '/static/sounds/step2.mp3',
       home: '/static/sounds/home.mpeg',
       capture: '/static/sounds/capture.mpeg',
+      capture2: '/static/sounds/capture2.mp3',
       nomove: '/static/sounds/nomove.mp3',
       nomove2: '/static/sounds/nomove2.mpeg',
       enter: '/static/sounds/enter.mpeg',
@@ -121,7 +123,7 @@
       })),
       step: () => play((stepAlt++ % 2 === 0) ? 'step' : 'step2', () => tone(440, 0.055, 'sine', 0.1)),
       enter: () => play('enter', () => { tone(392, 0.09, 'triangle', 0.13, 0); tone(587, 0.14, 'triangle', 0.14, 0.07); }),
-      capture: () => play('capture', () => { tone(320, 0.12, 'sawtooth', 0.12, 0); tone(180, 0.2, 'sawtooth', 0.14, 0.08); }),
+      capture: () => play((captureAlt++ % 2 === 0) ? 'capture' : 'capture2', () => { tone(320, 0.12, 'sawtooth', 0.12, 0); tone(180, 0.2, 'sawtooth', 0.14, 0.08); }),
       home: () => play('home', () => { tone(523, 0.1, 'triangle', 0.14, 0); tone(659, 0.1, 'triangle', 0.14, 0.09); tone(784, 0.18, 'triangle', 0.15, 0.18); }),
       nomove: () => play((noMoveAlt++ % 2 === 0) ? 'nomove' : 'nomove2', () => tone(240, 0.14, 'triangle', 0.1)),
       win: () => play('win', () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.15, i * 0.1))),
