@@ -97,13 +97,14 @@
       o.connect(g); g.connect(c.destination);
       o.start(t); o.stop(t + dur + 0.02);
     }
-    function play(key, fallback, overlap = false) {
+    function play(key, fallback, overlap = false, rate = 1) {
       if (muted) return;
       const base = clips[key];
       if (!base) { if (fallback) fallback(); return; }
       try {
         const a = overlap ? base.cloneNode(true) : base;
         a.currentTime = 0;
+        a.playbackRate = rate;
         const p = a.play();
         if (p && typeof p.catch === 'function') p.catch(() => { if (fallback) fallback(); });
       } catch (_) {
@@ -121,7 +122,10 @@
       roll: () => play('roll', () => [0, 0.07, 0.15, 0.24, 0.34, 0.45].forEach((d, i) => {
         tone(220 + (i % 3) * 65 + Math.random() * 40, 0.045, 'triangle', 0.09, d);
       })),
-      step: () => play((stepAlt++ % 2 === 0) ? 'step' : 'step2', () => tone(440, 0.055, 'sine', 0.1)),
+      step: () => {
+        const useA9 = (stepAlt++ % 2) === 1;
+        play(useA9 ? 'step2' : 'step', () => tone(440, 0.055, 'sine', 0.1), false, useA9 ? 1.75 : 1);
+      },
       enter: () => play('enter', () => { tone(392, 0.09, 'triangle', 0.13, 0); tone(587, 0.14, 'triangle', 0.14, 0.07); }),
       capture: () => play((captureAlt++ % 2 === 0) ? 'capture' : 'capture2', () => { tone(320, 0.12, 'sawtooth', 0.12, 0); tone(180, 0.2, 'sawtooth', 0.14, 0.08); }),
       home: () => play('home', () => { tone(523, 0.1, 'triangle', 0.14, 0); tone(659, 0.1, 'triangle', 0.14, 0.09); tone(784, 0.18, 'triangle', 0.15, 0.18); }),
