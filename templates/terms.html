@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of Service - Ludriva (Ludo 8)</title>
+<meta name="description" content="Terms of Service for using Ludriva (Ludo 8) online multiplayer and local Ludo game.">
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=22">
+{% if ads.client %}<meta name="google-adsense-account" content="{{ ads.client }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-die" aria-hidden="true">&#127922;</span> Ludriva &middot; Ludo 8</a>
+  <nav class="site-nav" aria-label="Pages">
+    <a href="/">Play</a>
+    <a href="/rules">Rules</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
+<main>
+  <article class="card prose">
+    <h1>Terms of Service</h1>
+    <p class="muted">Simple, fair rules for playing on Ludriva (Ludo 8).</p>
+
+    <h2>1. Free Entertainment Service</h2>
+    <p>Ludriva (Ludo 8) is a free-to-play casual board game provided for entertainment. There is no real-money gambling, wagering, or cash prizes.</p>
+
+    <h2>2. Fair Play &amp; Acceptable Use</h2>
+    <ul>
+      <li>Do not attempt to exploit, flood, or disrupt game rooms, WebSocket connections, or leaderboards.</li>
+      <li>Choose respectful player names in multiplayer rooms and public leaderboards.</li>
+      <li>Do not use automated scripts to artificially inflate leaderboard statistics or interact with advertisements.</li>
+    </ul>
+
+    <h2>3. Availability</h2>
+    <p>Active rooms are held in temporary server memory and expire automatically after inactivity. We may update rules, board visuals, or features at any time to improve gameplay and reliability.</p>
+
+    <h2>4. Contact</h2>
+    <p>If you have questions about these terms, reach us at <a href="mailto:ludrivaludo@gmail.com">ludrivaludo@gmail.com</a>.</p>
+    <p><a class="btn" href="/">Back to Game</a></p>
+  </article>
+</main>
+<footer class="foot">
+  <span>Ludriva &middot; Ludo 8</span>
+  <nav class="foot-links" aria-label="Site links">
+    <a href="/">Play</a>
+    <a href="/rules">Rules &amp; Strategy</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</footer>
+</body>
+</html>

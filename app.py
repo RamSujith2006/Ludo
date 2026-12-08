@@ -42,8 +42,8 @@ ADS = {
         "postgame": _slot("ADSENSE_SLOT_POSTGAME"),   # results screen
         "banner": _slot("ADSENSE_SLOT_BANNER"),       # optional banner beside the board
     },
-    # Show a labelled empty box where ads will go while no network is configured.
-    "placeholders": os.getenv("LUDO_AD_PLACEHOLDERS", "1") != "0",
+    # Show a labelled empty box only when explicitly enabled via LUDO_AD_PLACEHOLDERS=1.
+    "placeholders": os.getenv("LUDO_AD_PLACEHOLDERS", "0") == "1",
 }
 
 
@@ -190,6 +190,26 @@ def index():
     return render_template("index.html", ads=ADS)
 
 
+@app.route("/rules")
+def rules():
+    return render_template("rules.html", ads=ADS)
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html", ads=ADS)
+
+
+@app.route("/terms")
+def terms():
+    return render_template("terms.html", ads=ADS)
+
+
+@app.route("/contact")
+def contact():
+    return render_template("contact.html", ads=ADS)
+
+
 @app.route("/privacy")
 def privacy():
     return render_template("privacy.html", ads=ADS)
@@ -218,7 +238,11 @@ def sitemap_xml():
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"  <url><loc>{base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n"
-        f"  <url><loc>{base}/privacy</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>\n"
+        f"  <url><loc>{base}/rules</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>\n"
+        f"  <url><loc>{base}/about</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>\n"
+        f"  <url><loc>{base}/privacy</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n"
+        f"  <url><loc>{base}/terms</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n"
+        f"  <url><loc>{base}/contact</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n"
         "</urlset>\n"
     )
     return Response(xml, mimetype="application/xml")

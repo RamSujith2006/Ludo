@@ -80,7 +80,7 @@
         const C = window.AudioContext || window.webkitAudioContext;
         if (C) ctx = new C();
       }
-      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => { });
       return ctx;
     };
     function tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
@@ -168,26 +168,26 @@
   const LA = window.LudoAuth || { ready: false, user: null, profile: null };
 
   function updateAuthUI(user, profile) {
-    const avatarBtn  = $('#btn-fb-avatar');
+    const avatarBtn = $('#btn-fb-avatar');
     const profileBtn = $('#btn-topbar-profile');
-    const profOut    = $('#prof-signed-out');
-    const profIn     = $('#prof-signed-in');
+    const profOut = $('#prof-signed-out');
+    const profIn = $('#prof-signed-in');
     if (!avatarBtn && !profileBtn) return;
 
     if (user) {
-      if (avatarBtn)  avatarBtn.hidden  = false;
+      if (avatarBtn) avatarBtn.hidden = false;
       if (profileBtn) profileBtn.hidden = true;
       if (profOut) profOut.hidden = true;
-      if (profIn)  profIn.hidden  = false;
+      if (profIn) profIn.hidden = false;
       const profPhoto = $('#prof-photo');
       const profGmail = $('#prof-gmail');
       if (profPhoto) { profPhoto.src = user.photoURL || ''; profPhoto.style.display = user.photoURL ? '' : 'none'; }
       if (profGmail) profGmail.textContent = user.email || user.displayName || 'Google Account';
 
-      const img  = $('#fb-avatar-img');
+      const img = $('#fb-avatar-img');
       const icon = $('#fb-avatar-icon');
       if (user.photoURL) {
-        img.src          = user.photoURL;
+        img.src = user.photoURL;
         img.style.display = 'block';
         if (icon) icon.style.display = 'none';
       } else {
@@ -216,19 +216,19 @@
       // Leaderboard my-stats
       const lbStats = document.getElementById('lb-my-stats');
       const lbPrompt = document.getElementById('lb-signin-prompt');
-      if (lbStats)  lbStats.hidden  = false;
+      if (lbStats) lbStats.hidden = false;
       if (lbPrompt) lbPrompt.style.display = 'none';
       setT('stat-matches', s.matches || 0);
       setT('stat-wins', s.wins || 0);
       setT('stat-hits', s.captures || 0);
     } else {
-      if (avatarBtn)  avatarBtn.hidden  = true;
+      if (avatarBtn) avatarBtn.hidden = true;
       if (profileBtn) profileBtn.hidden = false;
       if (profOut) profOut.hidden = false;
-      if (profIn)  profIn.hidden  = true;
+      if (profIn) profIn.hidden = true;
       const lbStats = document.getElementById('lb-my-stats');
       const lbPrompt = document.getElementById('lb-signin-prompt');
-      if (lbStats)  lbStats.hidden  = true;
+      if (lbStats) lbStats.hidden = true;
       if (lbPrompt) lbPrompt.style.display = '';
       store('name', null);
       const pillNm = $('#profile-pill-name');
@@ -281,15 +281,15 @@
 
   // Account modal (avatar click → open account modal)
   const modalAccount = $('#modal-account');
-  const openAccount  = () => { if (modalAccount) modalAccount.hidden = false; };
+  const openAccount = () => { if (modalAccount) modalAccount.hidden = false; };
   const closeAccount = () => { if (modalAccount) modalAccount.hidden = true; };
   const fbAvatarBtn = $('#btn-fb-avatar');
   if (fbAvatarBtn) fbAvatarBtn.addEventListener('click', openAccount);
-  const closeAcctBtn  = $('#btn-close-account');
+  const closeAcctBtn = $('#btn-close-account');
   const closeAcctBtn2 = $('#btn-close-account2');
-  if (closeAcctBtn)  closeAcctBtn.addEventListener('click', closeAccount);
+  if (closeAcctBtn) closeAcctBtn.addEventListener('click', closeAccount);
   if (closeAcctBtn2) closeAcctBtn2.addEventListener('click', closeAccount);
-  if (modalAccount)  modalAccount.addEventListener('click', (e) => { if (e.target === modalAccount) closeAccount(); });
+  if (modalAccount) modalAccount.addEventListener('click', (e) => { if (e.target === modalAccount) closeAccount(); });
   const signoutBtn = $('#btn-signout');
   if (signoutBtn) signoutBtn.addEventListener('click', async () => {
     if (LA.signOut) await LA.signOut();
@@ -301,6 +301,7 @@
    * <ins class="adsbygoogle">; otherwise an optional labelled placeholder.
    * To swap networks, replace the body of mountAd() only. */
   function mountAd(container, slotKey) {
+    if (!container) return;
     container.replaceChildren();
     const slot = ADS.slots && ADS.slots[slotKey];
     if (ADS.client && slot) {
@@ -441,7 +442,7 @@
             const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1);
             const img = r.photo ? `<img src="${r.photo}" width="22" height="22" style="border-radius:50%;vertical-align:middle;margin-right:6px" alt="">` : '';
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td>${medal}</td><td>${img}${r.name.replace(/</g,'&lt;')}</td><td>${r.wins}</td><td>${r.matches}</td><td>${r.captures}</td>`;
+            tr.innerHTML = `<td>${medal}</td><td>${img}${r.name.replace(/</g, '&lt;')}</td><td>${r.wins}</td><td>${r.matches}</td><td>${r.captures}</td>`;
             tbody.append(tr);
           });
           if (tableWrap) tableWrap.hidden = false;
@@ -463,7 +464,7 @@
           rows.forEach((r, idx) => {
             const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1);
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td>${medal}</td><td>${r.name.replace(/</g,'&lt;')}</td><td>${r.wins}</td><td>${r.matches}</td><td>${r.captures}</td>`;
+            tr.innerHTML = `<td>${medal}</td><td>${r.name.replace(/</g, '&lt;')}</td><td>${r.wins}</td><td>${r.matches}</td><td>${r.captures}</td>`;
             tbody.append(tr);
           });
           if (tableWrap) tableWrap.hidden = false;
@@ -497,9 +498,9 @@
   if (fsBtn) {
     fsBtn.addEventListener('click', () => {
       if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
+        document.documentElement.requestFullscreen().catch(() => { });
       } else {
-        document.exitFullscreen().catch(() => {});
+        document.exitFullscreen().catch(() => { });
       }
     });
   }
@@ -581,7 +582,7 @@
   $('#btn-copy-link').addEventListener('click', () => copyText(inviteUrl(), 'Invite link copied'));
   if (navigator.share) {
     $('#btn-share').hidden = false;
-    $('#btn-share').addEventListener('click', () => navigator.share({ title: 'Play Ludo with me', text: 'Join my Ludo room ' + S.code, url: inviteUrl() }).catch(() => {}));
+    $('#btn-share').addEventListener('click', () => navigator.share({ title: 'Play Ludo with me', text: 'Join my Ludo room ' + S.code, url: inviteUrl() }).catch(() => { }));
   }
 
   function rulesText(cfg, game) {
@@ -639,7 +640,6 @@
     if (startLbl) startLbl.textContent = txt;
     else start.textContent = txt;
     $('#wait-host').hidden = isHost;
-    if (S.adLobby !== 'lobby') { S.adLobby = 'lobby'; mountAd($('#ad-lobby'), 'banner'); }
   }
 
   // ---------------------------------------------------------------- board
@@ -809,8 +809,8 @@
   }
   function animateDie(final, done) {
     clearTimeout(S.dieTimer);
-    if (S.dieAnim) { try { S.dieAnim.cancel(); } catch (_) {} S.dieAnim = null; }
-    if (S.shadowAnim) { try { S.shadowAnim.cancel(); } catch (_) {} S.shadowAnim = null; }
+    if (S.dieAnim) { try { S.dieAnim.cancel(); } catch (_) { } S.dieAnim = null; }
+    if (S.shadowAnim) { try { S.shadowAnim.cancel(); } catch (_) { } S.shadowAnim = null; }
     syncDieRadius();
     S.dieBusy = true;
     SFX.roll();
@@ -992,7 +992,6 @@
     row.replaceChildren();
     st.players.forEach((p, i) => row.append(h('span', { class: 'seat' }, swatch(i), h('span', { class: 'nm', text: p.name }))));
     $('#ov-start-rules').textContent = rulesText(st.cfg, st.game);
-    if (S.adStart !== st.match_no) { S.adStart = st.match_no; mountAd($('#ad-start'), 'pregame'); }
     if (wasHidden) $('#ov-start').scrollTop = 0;
   }
   setInterval(() => {
@@ -1024,7 +1023,6 @@
     $('#btn-again').hidden = !isHost;
     $('#wait-again').hidden = isHost;
     ov.hidden = false;
-    if (S.adResult !== st.match_no) { S.adResult = st.match_no; mountAd($('#ad-result'), 'postgame'); }
     if (force) ov.scrollTop = 0;
   }
 
@@ -1041,10 +1039,10 @@
       const me = st.result && st.result.find((r) => r.uid === S.uid);
       if (me) {
         LA.recordMatch({
-          won:        me.rank === 1,
-          captures:   me.stats.captures,
-          sixes:      me.stats.sixes,
-          rolls:      me.stats.rolls,
+          won: me.rank === 1,
+          captures: me.stats.captures,
+          sixes: me.stats.sixes,
+          rolls: me.stats.rolls,
           tokensHome: me.home,
         }).catch((err) => {
           console.error('Failed to save match stats:', err);

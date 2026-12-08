@@ -5,10 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About &amp; Privacy - Ludriva (Ludo 8)</title>
 <meta name="robots" content="index, follow">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=22">
+{% if ads.client %}<meta name="google-adsense-account" content="{{ ads.client }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/"><span class="brand-die" aria-hidden="true">&#127922;</span> Ludriva &middot; Ludo 8</a></header>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-die" aria-hidden="true">&#127922;</span> Ludriva &middot; Ludo 8</a>
+  <nav class="site-nav" aria-label="Pages">
+    <a href="/">Play</a>
+    <a href="/rules">Rules</a>
+    <a href="/about">About</a>
+    <a href="/privacy" aria-current="page">Privacy</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
 <main>
   <article class="card prose">
     <h1>About Ludriva (Ludo 8) &amp; Privacy Policy</h1>
@@ -32,5 +43,16 @@
     <p><a class="btn" href="/">Back to the game</a></p>
   </article>
 </main>
+<footer class="foot">
+  <span>Ludriva &middot; Ludo 8</span>
+  <nav class="foot-links" aria-label="Site links">
+    <a href="/">Play</a>
+    <a href="/rules">Rules &amp; Strategy</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</footer>
 </body>
 </html>

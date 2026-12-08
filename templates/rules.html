@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ludo 8 Rules, Board Layouts &amp; Strategy Guide - Ludriva</title>
+<meta name="description" content="Learn how to play Ludriva (Ludo 8) across 2-4 player classic square, 5-6 player hexagonal, and 7-8 player octagonal boards, plus winning strategies and FAQs.">
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=22">
+{% if ads.client %}<meta name="google-adsense-account" content="{{ ads.client }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-die" aria-hidden="true">&#127922;</span> Ludriva &middot; Ludo 8</a>
+  <nav class="site-nav" aria-label="Pages">
+    <a href="/">Play</a>
+    <a href="/rules" aria-current="page">Rules</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</header>
+<main>
+  <article class="card prose">
+    <h1>Ludo 8 Official Rules &amp; Strategy Guide</h1>
+    <p class="muted">Everything you need to master 2 to 8 player Ludo on classic square, hexagonal, and octagonal boards.</p>
+
+    <h2>1. Board Variants by Player Count</h2>
+    <p>Ludriva automatically chooses the ideal board geometry for your match size so every player has equal distance, fair safe cells, and clear visual lanes:</p>
+    <ul>
+      <li><strong>2&ndash;4 Players (Classic Square Cross):</strong> 52 outer track cells, 4 coloured corner yards, 8 safe cells (4 start squares and 4 star squares), and 5-step coloured home columns leading into the centre triangles. In a 2-player match, players start in opposite corners for balanced spacing.</li>
+      <li><strong>5&ndash;6 Players (Hexagonal Star Board):</strong> 78 outer track cells across 6 symmetric arms (13 cells per arm), 6 wedge yards, and 6 home columns converging on the central hexagon.</li>
+      <li><strong>7&ndash;8 Players (Octagonal Arena):</strong> 104 outer track cells across 8 arms (13 cells per arm), 8 colour-coded wedge yards, and 8 home columns built for large group matches.</li>
+    </ul>
+
+    <h2>2. Setup &amp; Entering the Board</h2>
+    <p>Each player starts with 1 to 4 tokens (4 tokens by default) inside their coloured yard. In <strong>Classic</strong> mode, you must roll a <strong>6</strong> to move a token from the yard onto your coloured start cell. In <strong>Quick</strong> mode, any dice roll from 1 to 6 lets you enter a token immediately for faster matches.</p>
+
+    <h2>3. Movement, Bonus Turns &amp; Three-Sixes</h2>
+    <ul>
+      <li>Tokens travel clockwise around the outer ring before turning into their own coloured home lane.</li>
+      <li>Rolling a <strong>6</strong> gives you an extra roll. However, rolling <strong>three 6s in a row</strong> forfeits that third roll and passes the turn.</li>
+      <li>If you have no legal move for the rolled number, the turn passes automatically to the next player.</li>
+    </ul>
+
+    <h2>4. Safe Cells &amp; Capturing Opponents</h2>
+    <p>Coloured start squares and star (&#9733;) squares are safe zones where no token can be captured. On all other outer-ring squares, landing on an opponent's single token <strong>captures</strong> it, returning it to its yard and granting you a bonus roll. Your own tokens can stack together safely on any cell.</p>
+
+    <h2>5. Reaching Home &amp; Winning</h2>
+    <p>Once a token enters your coloured home lane, opponents cannot reach or capture it. To enter the centre home triangle, you must roll the <strong>exact number</strong> of remaining steps. In <em>When someone wins</em> mode, the first player to get all tokens home wins; in <em>After full ranking</em> mode, play continues to rank 2nd, 3rd, and remaining finishers.</p>
+
+    <h2>6. Practical Strategy Tips</h2>
+    <ul>
+      <li><strong>Keep 2&ndash;3 Tokens Active:</strong> Moving only one token leaves you stranded whenever you roll a number that would overshoot home or land in danger.</li>
+      <li><strong>Watch the 1&ndash;6 Danger Zone:</strong> Never leave a solo token 1 to 6 steps ahead of an opponent's active token unless you are resting on a &#9733; or start square.</li>
+      <li><strong>Balance Offense and Safety:</strong> A capture gives you both a bonus turn and a massive tempo lead, especially in 6-player and 8-player rooms.</li>
+    </ul>
+
+    <p><a class="btn primary" href="/">Play Ludo 8 Now</a></p>
+  </article>
+</main>
+<footer class="foot">
+  <span>Ludriva &middot; Ludo 8</span>
+  <nav class="foot-links" aria-label="Site links">
+    <a href="/">Play</a>
+    <a href="/rules">Rules &amp; Strategy</a>
+    <a href="/about">About</a>
+    <a href="/privacy">Privacy Policy</a>
+    <a href="/terms">Terms</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</footer>
+</body>
+</html>

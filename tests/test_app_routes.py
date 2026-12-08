@@ -36,6 +36,10 @@ class Routes(unittest.TestCase):
         self.assertNotIn("pagead2.googlesyndication.com", html)
         self.assertEqual(c.get("/ads.txt").status_code, 404)
         self.assertEqual(c.get("/privacy").status_code, 200)
+        self.assertEqual(c.get("/rules").status_code, 200)
+        self.assertEqual(c.get("/about").status_code, 200)
+        self.assertEqual(c.get("/terms").status_code, 200)
+        self.assertEqual(c.get("/contact").status_code, 200)
         self.assertEqual(c.get("/healthz").get_json()["status"], "ok")
         self.assertEqual(c.get("/static/app.js").status_code, 200)
 

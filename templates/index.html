@@ -53,8 +53,9 @@
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=21">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=22">
   {% if ads.client %}
+  <meta name="google-adsense-account" content="{{ ads.client }}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}"
     crossorigin="anonymous"></script>{% endif %}
 
@@ -362,6 +363,64 @@
           </div>
         </div>
       </div>
+
+      <!-- Publisher Content: Complete Rules, Board Variants, Strategy & FAQ -->
+      <article class="home-editorial" aria-label="Ludo 8 Guide, Rules and Strategy">
+        <div class="editorial-header">
+          <h2>Complete Ludo 8 Guide: Rules, Board Layouts &amp; Strategy</h2>
+          <p>
+            <strong>Ludriva (Ludo 8)</strong> brings classic Ludo to the modern web with dedicated boards for
+            <strong>2 to 8 players</strong>. Play live online with a 5-character room code, practice against smart AI
+            bots, or pass one phone around with <strong>Play Local (Same Device)</strong> &mdash; no app download or
+            sign-up required.
+          </p>
+        </div>
+
+        <div class="editorial-grid">
+          <section class="editorial-card">
+            <h3>Board Sizes &amp; Geometries</h3>
+            <p>Unlike standard Ludo games limited to four corners, Ludriva adapts the board layout to your group size while keeping the classic 13-step-per-arm pacing consistent:</p>
+            <ul>
+              <li><strong>2&ndash;4 Players (Classic Square Board):</strong> Traditional 52-cell cross layout with four corner yards, 8 safe cells (4 coloured starts + 4 stars), and 5-cell coloured home lanes.</li>
+              <li><strong>5&ndash;6 Players (Hexagonal Board):</strong> Custom 6-arm 78-cell star-hex board with symmetric wedge yards and even spacing between every player.</li>
+              <li><strong>7&ndash;8 Players (Octagonal Board):</strong> Full 8-arm 104-cell octagonal arena built for big parties, family nights, and fast-paced multi-way captures.</li>
+            </ul>
+          </section>
+
+          <section class="editorial-card">
+            <h3>Official Game Rules</h3>
+            <ul>
+              <li><strong>Leaving the Yard:</strong> In <em>Classic</em> mode, roll a <strong>6</strong> to move a token onto your coloured start cell. In <em>Quick</em> mode, any roll enters a token right away.</li>
+              <li><strong>Bonus Rolls &amp; Three-Sixes:</strong> Rolling a <strong>6</strong> or capturing an opponent token awards an extra roll. Rolling three 6s in a row forfeits that turn.</li>
+              <li><strong>Safe Squares:</strong> Coloured start cells and star (&#9733;) squares protect tokens from capture. Multiple tokens from any player can rest safely together.</li>
+              <li><strong>Capturing &amp; Finishing:</strong> Landing on a single opponent token on a normal square sends it back to its yard. Reaching the centre home triangle requires an <strong>exact roll</strong>.</li>
+            </ul>
+          </section>
+
+          <section class="editorial-card">
+            <h3>Winning Tips &amp; Strategy</h3>
+            <ul>
+              <li><strong>Spread Your Risk:</strong> Bringing two or three tokens onto the track gives you flexible move options when you roll low numbers and prevents getting blocked near your yard.</li>
+              <li><strong>Use Safe Stars as Checkpoints:</strong> Park vulnerable tokens on &#9733; squares when an opponent is 1&ndash;6 steps behind you, then sprint when the coast is clear.</li>
+              <li><strong>Time Captures in 6&ndash;8 Player Games:</strong> On larger boards, captures grant huge momentum swings &mdash; chase exposed leaders while keeping one runner close to your home column.</li>
+              <li><strong>Pair &amp; Protect:</strong> Move in pairs around high-traffic corners so you always have a follow-up counter-capture if needed.</li>
+            </ul>
+          </section>
+
+          <section class="editorial-card">
+            <h3>Frequently Asked Questions</h3>
+            <dl class="faq-list">
+              <dt>Can 6 or 8 friends play together?</dt>
+              <dd>Yes. Choose 2 to 8 players on the home card, then share your 5-letter room code or invite link &mdash; or use Play Local on one device.</dd>
+              <dt>What happens if someone refreshes or disconnects?</dt>
+              <dd>Your seat is saved in your browser session. Refreshing reconnects you automatically to the same seat (and all local seats in Same-Device mode).</dd>
+              <dt>Do I need a Google account to play?</dt>
+              <dd>No. Guest play works instantly. Signing in with Google is optional and syncs your wins, matches, and captures to the global leaderboard.</dd>
+            </dl>
+            <p class="editorial-more"><a href="/rules">Read the full Rules &amp; Strategy Guide &rarr;</a></p>
+          </section>
+        </div>
+      </article>
     </section>
 
     <!-- LOBBY SCREEN -->
@@ -482,8 +541,6 @@
           <p id="wait-host" class="hint" hidden>Waiting for the host to start the match&hellip;</p>
           <button id="btn-leave-lobby" class="btn ghost small">Leave room</button>
         </div>
-
-        <div id="ad-lobby" class="ad-slot ad-banner" aria-label="Advertisement"></div>
       </div>
     </section>
 
@@ -786,7 +843,6 @@
         <li>Press <kbd>Space</kbd> to roll on a computer.</li>
         <li>Stars and start cells are safe from captures.</li>
       </ul>
-      <div id="ad-start" class="ad-slot ad-rect" aria-label="Advertisement"></div>
     </div>
   </div>
 
@@ -811,7 +867,6 @@
           <tbody id="res-body"></tbody>
         </table>
       </div>
-      <div id="ad-result" class="ad-slot ad-rect" aria-label="Advertisement"></div>
       <div class="row center">
         <button id="btn-again" class="btn primary" hidden>Play again</button>
         <span id="wait-again" class="hint" hidden>Waiting for the host to start another match&hellip;</span>
@@ -824,9 +879,14 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <footer class="foot">
-    <span>Ludriva &middot; Ludo 8 &middot; Free to play. Ads help keep it running.</span>
-    <a href="/privacy">About &amp; Privacy</a>
-    <a href="mailto:ludrivaludo@gmail.com">ludrivaludo@gmail.com</a>
+    <span>Ludriva &middot; Ludo 8 &middot; Free 2&ndash;8 Player Ludo.</span>
+    <nav class="foot-links" aria-label="Site links">
+      <a href="/rules">Rules &amp; Strategy</a>
+      <a href="/about">About</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/contact">Contact</a>
+    </nav>
   </footer>
 
   <script>window.LUDO_ADS = {{ ads | tojson }};</script>
@@ -836,7 +896,7 @@
       var chain = [
         ["{{ url_for('static', filename='vendor/socket.io.min.js') }}", "https://cdn.jsdelivr.net/npm/socket.io-client@4.8.1/dist/socket.io.min.js"],
         ["{{ url_for('static', filename='board.js') }}?v=21"],
-        ["{{ url_for('static', filename='app.js') }}?v=30"]
+        ["{{ url_for('static', filename='app.js') }}?v=31"]
       ];
       function load(i) {
         if (i >= chain.length) return;
