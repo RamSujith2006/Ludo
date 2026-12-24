@@ -30,6 +30,35 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Configure Gradle Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def applyMirror = { RepositoryHandler repos ->
+            repos.all { ArtifactRepository repo ->
+              if (repo instanceof MavenArtifactRepository) {
+                def u = repo.url.toString()
+                if (u.startsWith('https://repo.maven.apache.org/maven2') || u.startsWith('https://repo1.maven.org/maven2')) {
+                  repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                }
+              }
+            }
+            repos.maven {
+              name = 'GoogleMavenCentralMirror'
+              url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+            }
+          }
+
+          gradle.beforeProject { proj ->
+            applyMirror(proj.buildscript.repositories)
+            applyMirror(proj.repositories)
+          }
+
+          gradle.settingsEvaluated { settings ->
+            applyMirror(settings.pluginManagement.repositories)
+          }
+          EOF
+
       - name: Get dependencies & run tests
         run: |
           flutter pub get
