@@ -43,10 +43,6 @@ jobs:
                 }
               }
             }
-            repos.maven {
-              name = 'GoogleMavenCentralMirror'
-              url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
-            }
           }
 
           gradle.beforeProject { proj ->
@@ -56,6 +52,7 @@ jobs:
 
           gradle.settingsEvaluated { settings ->
             applyMirror(settings.pluginManagement.repositories)
+            applyMirror(settings.dependencyResolutionManagement.repositories)
           }
           EOF
 
