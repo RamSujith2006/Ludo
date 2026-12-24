@@ -53,7 +53,7 @@
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=22">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=23">
   {% if ads.head_html %}{{ ads.head_html | safe }}{% endif %}
 
   <!-- Firebase SDK (compat build so we can use firebase.auth() / firebase.firestore()) -->
@@ -361,8 +361,19 @@
         </div>
       </div>
 
-      <!-- Publisher Content: Complete Rules, Board Variants, Strategy & FAQ -->
-      <article class="home-editorial" aria-label="Ludo 8 Guide, Rules and Strategy">
+      <!-- Publisher Content: Complete Rules, Board Variants, Strategy & FAQ inside collapsible button -->
+      <details class="guide-accordion">
+        <summary class="guide-toggle-btn">
+          <span class="guide-toggle-left">
+            <span class="guide-toggle-icon" aria-hidden="true">📖</span>
+            <span>
+              <strong>Complete Ludo 8 Guide</strong>
+              <small>Rules, Board Layouts, Strategy &amp; FAQ</small>
+            </span>
+          </span>
+          <span class="guide-toggle-arrow" aria-hidden="true">▾</span>
+        </summary>
+        <article class="home-editorial" aria-label="Ludo 8 Guide, Rules and Strategy">
         <div class="editorial-header">
           <h2>Complete Ludo 8 Guide: Rules, Board Layouts &amp; Strategy</h2>
           <p>
@@ -418,6 +429,7 @@
           </section>
         </div>
       </article>
+      </details>
     </section>
 
     <!-- LOBBY SCREEN -->

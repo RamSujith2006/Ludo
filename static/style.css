@@ -2880,6 +2880,63 @@ body {
   padding-top: 28px;
   border-top: 1px solid var(--line-bright);
 }
+.guide-accordion {
+  margin-top: 28px;
+}
+.guide-toggle-btn {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 22px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(17, 26, 62, 0.9), rgba(11, 17, 42, 0.95));
+  border: 1px solid var(--line-bright);
+  color: #ffffff;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+  user-select: none;
+}
+.guide-toggle-btn::-webkit-details-marker {
+  display: none;
+}
+.guide-toggle-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  transform: translateY(-1px);
+}
+.guide-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.guide-toggle-icon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.guide-toggle-left strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+}
+.guide-toggle-left small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.guide-toggle-arrow {
+  font-size: 1.2rem;
+  color: #38bdf8;
+  transition: transform 0.2s ease;
+}
+.guide-accordion[open] .guide-toggle-arrow {
+  transform: rotate(180deg);
+}
+.guide-accordion .home-editorial {
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-bright);
+}
 .editorial-header {
   max-width: 820px;
   margin-bottom: 22px;
