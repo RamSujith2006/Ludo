@@ -304,8 +304,7 @@
     if (!container) return;
     container.replaceChildren();
     const slot = ADS.slots && ADS.slots[slotKey];
-    if (slot && slot.key) {
-      const host = ADS.host || 'www.highperformanceformat.com';
+    if (slot && slot.key && slot.src) {
       const w = Number(slot.width) || 300;
       const hPx = Number(slot.height) || 250;
       const frame = h('iframe', {
@@ -318,7 +317,7 @@
       });
       frame.srcdoc = `<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;">` +
         `<script>var atOptions={'key':${JSON.stringify(slot.key)},'format':'iframe','height':${hPx},'width':${w},'params':{}};<\/script>` +
-        `<script src="https://${host}/${encodeURIComponent(slot.key)}/invoke.js"><\/script>` +
+        `<script data-cfasync="false" src="${slot.src.replace(/"/g, '&quot;')}"><\/script>` +
         `</body></html>`;
       container.append(frame);
     } else if (ADS.placeholders) {

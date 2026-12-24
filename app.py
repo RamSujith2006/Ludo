@@ -28,27 +28,38 @@ socketio = SocketIO(app, async_mode="threading",
 
 
 # ----------------------------------------------------------------- ads
-def _ad_slot(key_env: str, default_w: int = 300, default_h: int = 250) -> dict:
-    key = os.getenv(key_env, "").strip()
+def _ad_slot(key_env: str, default_key: str = "", default_src: str = "",
+             default_w: int = 300, default_h: int = 250) -> dict:
+    key = os.getenv(key_env, default_key).strip()
     if not key or not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", key):
         return {}
+    src = os.getenv(f"{key_env}_SRC", default_src).strip()
+    if not src:
+        host = os.getenv("ADSTERRA_SCRIPT_HOST", "www.highperformanceformat.com").strip()
+        if not re.fullmatch(r"[A-Za-z0-9.-]+", host):
+            host = "www.highperformanceformat.com"
+        src = f"https://{host}/{key}/invoke.js"
     try:
         w = int(os.getenv(f"{key_env}_WIDTH", default_w))
         h = int(os.getenv(f"{key_env}_HEIGHT", default_h))
     except ValueError:
         w, h = default_w, default_h
-    return {"key": key, "width": w, "height": h}
+    return {"key": key, "src": src, "width": w, "height": h}
 
 
-_ad_host = os.getenv("ADSTERRA_SCRIPT_HOST", "www.highperformanceformat.com").strip()
 ADS = {
     "provider": os.getenv("AD_PROVIDER", "adsterra").strip() or "adsterra",
-    "host": _ad_host if re.fullmatch(r"[A-Za-z0-9.-]+", _ad_host) else "www.highperformanceformat.com",
     "head_html": os.getenv("AD_HEAD_HTML", "").strip(),
     "slots": {
-        "pregame": _ad_slot("ADSTERRA_SLOT_PREGAME", 300, 250),
-        "postgame": _ad_slot("ADSTERRA_SLOT_POSTGAME", 300, 250),
-        "banner": _ad_slot("ADSTERRA_SLOT_BANNER", 300, 250),
+        "pregame": _ad_slot("ADSTERRA_SLOT_PREGAME"),
+        "postgame": _ad_slot("ADSTERRA_SLOT_POSTGAME"),
+        "banner": _ad_slot(
+            "ADSTERRA_SLOT_BANNER",
+            default_key="757310b35eb8bbda270744af078b87b2",
+            default_src="https://czernik.org/22/757310b35eb8bbda270744af078b87b2",
+            default_w=300,
+            default_h=250,
+        ),
     },
     # Show a labelled empty box only when explicitly enabled via LUDO_AD_PLACEHOLDERS=1.
     "placeholders": os.getenv("LUDO_AD_PLACEHOLDERS", "0") == "1",
