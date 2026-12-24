@@ -20,6 +20,9 @@
   <meta property="og:image" content="{{ url_for('static', filename='logo.jpg', _external=True) }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#070b1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
   <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='logo.jpg') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.jpg') }}">
   <script type="application/ld+json">
@@ -358,7 +361,7 @@
             <img src="{{ url_for('static', filename='hero-board.jpg') }}" alt="Roll Play Win - Ludo 3D Board and Dice"
               class="hero-board-graphic" />
           </div>
-          <a href="/download" class="btn-download-app">
+          <a href="/download" class="btn-download-app" id="btn-download-app">
             <span class="dl-app-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
                 stroke-linecap="round" stroke-linejoin="round">
@@ -372,6 +375,13 @@
               <small>Play on Android phone or in your browser</small>
             </span>
           </a>
+          <button type="button" class="btn-download-app" id="btn-pwa-install" hidden>
+            <span class="dl-app-icon" aria-hidden="true">📱</span>
+            <span class="dl-app-text">
+              <strong>Install App (Instant)</strong>
+              <small>Add Ludriva to your phone or desktop home screen</small>
+            </span>
+          </button>
         </div>
       </div>
 
@@ -913,6 +923,30 @@
   </footer>
 
   <script>window.LUDO_ADS = {{ ads | tojson }};</script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    }
+    (function () {
+      var deferredPrompt = null;
+      var btn = document.getElementById('btn-pwa-install');
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (btn) btn.hidden = false;
+      });
+      if (btn) {
+        btn.addEventListener('click', function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(function () {
+            deferredPrompt = null;
+            btn.hidden = true;
+          });
+        });
+      }
+    })();
+  </script>
   <script>
     /* Load in order: Socket.IO client (local copy, else CDN) -> board geometry -> app. */
     (function () {

@@ -277,6 +277,11 @@ def favicon():
     return send_from_directory(app.static_folder, "logo.jpg", mimetype="image/jpeg")
 
 
+@app.route("/sw.js")
+def service_worker():
+    return send_from_directory(app.static_folder, "sw.js", mimetype="application/javascript")
+
+
 @app.route("/download")
 def download_app():
     """Serve the Android APK or redirect to APP_DOWNLOAD_URL / GitHub Release."""
