@@ -28,19 +28,27 @@ socketio = SocketIO(app, async_mode="threading",
 
 
 # ----------------------------------------------------------------- ads
-def _slot(name: str) -> str:
-    v = os.getenv(name, "").strip()
-    return v if re.fullmatch(r"\d{6,20}", v) else ""
+def _ad_slot(key_env: str, default_w: int = 300, default_h: int = 250) -> dict:
+    key = os.getenv(key_env, "").strip()
+    if not key or not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", key):
+        return {}
+    try:
+        w = int(os.getenv(f"{key_env}_WIDTH", default_w))
+        h = int(os.getenv(f"{key_env}_HEIGHT", default_h))
+    except ValueError:
+        w, h = default_w, default_h
+    return {"key": key, "width": w, "height": h}
 
 
-_client = os.getenv("ADSENSE_CLIENT", "ca-pub-4729979364124233").strip()
+_ad_host = os.getenv("ADSTERRA_SCRIPT_HOST", "www.highperformanceformat.com").strip()
 ADS = {
-    # Publisher id looks like ca-pub-1234567890123456
-    "client": _client if re.fullmatch(r"ca-pub-\d{10,20}", _client) else "",
+    "provider": os.getenv("AD_PROVIDER", "adsterra").strip() or "adsterra",
+    "host": _ad_host if re.fullmatch(r"[A-Za-z0-9.-]+", _ad_host) else "www.highperformanceformat.com",
+    "head_html": os.getenv("AD_HEAD_HTML", "").strip(),
     "slots": {
-        "pregame": _slot("ADSENSE_SLOT_PREGAME"),     # lobby / match-starting screen
-        "postgame": _slot("ADSENSE_SLOT_POSTGAME"),   # results screen
-        "banner": _slot("ADSENSE_SLOT_BANNER"),       # optional banner beside the board
+        "pregame": _ad_slot("ADSTERRA_SLOT_PREGAME", 300, 250),
+        "postgame": _ad_slot("ADSTERRA_SLOT_POSTGAME", 300, 250),
+        "banner": _ad_slot("ADSTERRA_SLOT_BANNER", 300, 250),
     },
     # Show a labelled empty box only when explicitly enabled via LUDO_AD_PLACEHOLDERS=1.
     "placeholders": os.getenv("LUDO_AD_PLACEHOLDERS", "0") == "1",
@@ -217,11 +225,11 @@ def privacy():
 
 @app.route("/ads.txt")
 def ads_txt():
-    """Served automatically once ADSENSE_CLIENT is set (required by AdSense)."""
-    if not ADS["client"]:
+    """Served when AD_TXT_CONTENT is configured for the active ad network."""
+    content = os.getenv("AD_TXT_CONTENT", "").strip()
+    if not content:
         abort(404)
-    pub = ADS["client"].replace("ca-", "", 1)
-    return Response(f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n", mimetype="text/plain")
+    return Response(content + "\n", mimetype="text/plain")
 
 
 @app.route("/robots.txt")

@@ -297,22 +297,30 @@
   });
 
   // ------------------------------------------------------------------ ads
-  /* Ad slots are plain containers. If AdSense is configured the slot gets an
-   * <ins class="adsbygoogle">; otherwise an optional labelled placeholder.
-   * To swap networks, replace the body of mountAd() only. */
+  /* Ad slots are plain containers. When an Adsterra slot key is configured,
+   * each slot renders inside an isolated srcdoc iframe so atOptions / invoke.js
+   * can load dynamically without overwriting the page or colliding across slots. */
   function mountAd(container, slotKey) {
     if (!container) return;
     container.replaceChildren();
     const slot = ADS.slots && ADS.slots[slotKey];
-    if (ADS.client && slot) {
-      const ins = h('ins', { class: 'adsbygoogle', style: 'display:block' });
-      ins.dataset.adClient = ADS.client;
-      ins.dataset.adSlot = slot;
-      ins.dataset.adFormat = 'auto';
-      ins.dataset.fullWidthResponsive = 'true';
-      container.append(ins);
-      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
-      catch (e) { console.warn('ad failed to load', e); }
+    if (slot && slot.key) {
+      const host = ADS.host || 'www.highperformanceformat.com';
+      const w = Number(slot.width) || 300;
+      const hPx = Number(slot.height) || 250;
+      const frame = h('iframe', {
+        title: 'Advertisement',
+        width: String(w),
+        height: String(hPx),
+        frameborder: '0',
+        scrolling: 'no',
+        style: `border:0;overflow:hidden;width:${w}px;height:${hPx}px;max-width:100%;display:block;margin:0 auto;`,
+      });
+      frame.srcdoc = `<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;">` +
+        `<script>var atOptions={'key':${JSON.stringify(slot.key)},'format':'iframe','height':${hPx},'width':${w},'params':{}};<\/script>` +
+        `<script src="https://${host}/${encodeURIComponent(slot.key)}/invoke.js"><\/script>` +
+        `</body></html>`;
+      container.append(frame);
     } else if (ADS.placeholders) {
       container.append(h('div', { class: 'ad-placeholder', text: 'Ad space (' + slotKey + ')' }));
     }

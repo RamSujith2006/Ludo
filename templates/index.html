@@ -54,10 +54,7 @@
     rel="stylesheet">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=22">
-  {% if ads.client %}
-  <meta name="google-adsense-account" content="{{ ads.client }}">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}"
-    crossorigin="anonymous"></script>{% endif %}
+  {% if ads.head_html %}{{ ads.head_html | safe }}{% endif %}
 
   <!-- Firebase SDK (compat build so we can use firebase.auth() / firebase.firestore()) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>

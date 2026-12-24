@@ -7,8 +7,7 @@
 <meta name="description" content="Contact Ludriva (Ludo 8) support for bug reports, feedback, and privacy or account questions.">
 <meta name="robots" content="index, follow">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=22">
-{% if ads.client %}<meta name="google-adsense-account" content="{{ ads.client }}">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ ads.client }}" crossorigin="anonymous"></script>{% endif %}
+{% if ads.head_html %}{{ ads.head_html | safe }}{% endif %}
 </head>
 <body>
 <header class="topbar">
