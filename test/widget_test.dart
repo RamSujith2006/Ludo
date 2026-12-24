@@ -1,30 +1,19 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:ludo/main.dart';
+import 'package:ludo/engine/ludo_game.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('LudoGame 2-8 player initialization and basic move', () {
+    for (int n = 2; n <= 8; n++) {
+      final g = LudoGame(n: n, rng: Random(42));
+      expect(g.n, n);
+      expect(g.k, 4);
+      final roll = g.roll(6);
+      expect(roll, 6);
+      expect(g.legal, [0, 1, 2, 3]);
+      final mv = g.move(0);
+      expect(mv.to, 0);
+      expect(g.tokens[0][0], 0);
+    }
   });
 }

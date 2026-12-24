@@ -4,7 +4,10 @@ on:
   push:
     branches: [ main, master ]
     paths:
-      - "flutter_app/**"
+      - "lib/**"
+      - "pubspec.yaml"
+      - "android/**"
+      - "static/**"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
@@ -14,9 +17,6 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: flutter_app
     steps:
       - uses: actions/checkout@v4
 
@@ -26,17 +26,13 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Initialize Android project & permissions
+      - name: Get dependencies & run tests
         run: |
-          flutter create . --project-name ludriva_ludo --org com.ludriva.ludo8
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
-            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$MANIFEST"
-          fi
+          flutter pub get
+          flutter test
 
       - name: Build release APK
         run: |
-          flutter pub get
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/ludriva-ludo8.apk
 
@@ -45,4 +41,4 @@ jobs:
         with:
           tag_name: app-latest
           name: Ludriva Ludo 8 Android App
-          files: flutter_app/build/app/outputs/flutter-apk/ludriva-ludo8.apk
+          files: build/app/outputs/flutter-apk/ludriva-ludo8.apk
