@@ -10,7 +10,7 @@ import os
 import re
 import threading
 
-from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory
 from flask_socketio import SocketIO
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -275,6 +275,24 @@ def google_verify():
 @app.route("/favicon.ico")
 def favicon():
     return send_from_directory(app.static_folder, "logo.jpg", mimetype="image/jpeg")
+
+
+@app.route("/download")
+def download_app():
+    """Serve the Android APK or redirect to APP_DOWNLOAD_URL if configured."""
+    external = os.getenv("APP_DOWNLOAD_URL", "").strip()
+    if external:
+        return redirect(external, code=302)
+    apk_dir = os.path.join(app.static_folder, "downloads")
+    apk_name = "ludriva-ludo8.apk"
+    if os.path.isfile(os.path.join(apk_dir, apk_name)):
+        return send_from_directory(apk_dir, apk_name, as_attachment=True)
+    return Response(
+        "App APK is not uploaded yet. Set APP_DOWNLOAD_URL on Render or place "
+        "ludriva-ludo8.apk in static/downloads/.",
+        status=404,
+        mimetype="text/plain",
+    )
 
 
 @app.route("/healthz")

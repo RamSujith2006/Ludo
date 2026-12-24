@@ -53,7 +53,7 @@
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=23">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=24">
   {% if ads.head_html %}{{ ads.head_html | safe }}{% endif %}
 
   <!-- Firebase SDK (compat build so we can use firebase.auth() / firebase.firestore()) -->
@@ -352,12 +352,26 @@
           </div>
         </div>
 
-        <!-- Right Column: 3D Board Graphic -->
+        <!-- Right Column: 3D Board Graphic + Download App button -->
         <div class="home-visual-col">
           <div class="hero-board-wrapper">
             <img src="{{ url_for('static', filename='hero-board.jpg') }}" alt="Roll Play Win - Ludo 3D Board and Dice"
               class="hero-board-graphic" />
           </div>
+          <a href="/download" class="btn-download-app">
+            <span class="dl-app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </span>
+            <span class="dl-app-text">
+              <strong>Download Mobile App</strong>
+              <small>Play on Android phone or in your browser</small>
+            </span>
+          </a>
         </div>
       </div>
 
