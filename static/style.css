@@ -36,7 +36,6 @@ body {
     radial-gradient(900px 550px at 90% 10%, rgba(168, 85, 247, 0.18), transparent 70%),
     radial-gradient(800px 600px at 50% 100%, rgba(236, 72, 153, 0.08), transparent 70%),
     var(--bg);
-  background-attachment: fixed;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
@@ -154,11 +153,10 @@ kbd {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(14, 22, 50, 0.65);
+  background: rgba(14, 22, 50, 0.92);
   padding: 6px 8px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
 }
 
 .nav-link {
@@ -380,12 +378,11 @@ main {
 
 /* Common Card Styling */
 .card {
-  background: linear-gradient(145deg, rgba(14, 22, 50, 0.88) 0%, rgba(9, 14, 34, 0.96) 100%);
+  background: linear-gradient(145deg, rgba(14, 22, 50, 0.94) 0%, rgba(9, 14, 34, 0.98) 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 26px;
   padding: 30px 28px;
   box-shadow: 0 24px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(18px);
   position: relative;
 }
 
